@@ -20,4 +20,5 @@ Read in this order. Tools without `@` imports (Codex and others) must open each 
 
 <!-- Add rules that apply only to this project. Prefer putting stack and pattern choices in PROJECT.md. -->
 
-- None yet.
+- **No tickets during the build.** Do not log tickets (`log-item`, `refine-item`) while the first full implementation is built; work from the spec instead.
+  Tickets start at QA and support, after the full implementation (decided 2026-12-18). Guardrails in `brain/policies/guardrails.md` still apply in full.

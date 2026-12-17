@@ -1,0 +1,22 @@
+# Local development database only. The credentials below are throwaway defaults for a container that
+# listens on 127.0.0.1; never reuse them anywhere else. Override with DB_NAME / DB_USER / DB_PASSWORD.
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-kargee}
+      POSTGRES_USER: ${DB_USER:-kargee}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-kargee_dev}
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
