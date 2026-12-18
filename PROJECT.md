@@ -33,9 +33,9 @@ Run each command from the codebase's Path. Agents run these exactly; `-` means n
 | Area | Install | Test | Lint | Type check | Build |
 | --- | --- | --- | --- | --- | --- |
 | api | `pnpm install` | `pnpm test` (unit), `pnpm test:e2e` | `pnpm lint` | `pnpm exec tsc --noEmit` | `pnpm build` |
-| frontend | `pnpm install` | - (no test runner yet) | `pnpm lint` | `pnpm exec tsc -b` | `pnpm build` |
+| frontend | `pnpm install` | `pnpm test` (Vitest, Testing Library, MSW) | `pnpm lint` | `pnpm exec tsc -b` | `pnpm build` |
 
-Dev servers: `pnpm start:dev` in `api/` (port 3000, `PORT` env), `pnpm dev` in `frontend/`.
+Dev servers: `pnpm start:dev` in `api/` (port 3000, `PORT` env), `pnpm dev` in `frontend/` (port 5173). The dev server proxies `/v1` to the API (`VITE_DEV_API`, default `http://127.0.0.1:3000`), so there is no CORS to configure; in production a reverse proxy does the same. `VITE_API_URL` overrides the API base (default `/v1`).
 
 API database commands (run in `api/`; PostgreSQL 17 in Docker, bound to `127.0.0.1`):
 
@@ -47,7 +47,8 @@ API database commands (run in `api/`; PostgreSQL 17 in Docker, bound to `127.0.0
 
 `pnpm test:e2e` needs the container up. It creates a separate `kargee_test` database and applies the migrations itself.
 Required environment: `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET` (32+ characters); the rest has defaults (see `api/src/config/env.validation.ts`). There is deliberately no `.env.example` (the `**/.env*` rule protects that pattern).
-Last verified 2026-12-18: api lint, `tsc --noEmit`, `pnpm build`, unit and e2e tests all pass; frontend lint, `tsc -b` and build pass.
+After `pnpm build` in `api/`, boot `node dist/main.js` once: the Swagger CLI plugin only runs in the Nest build, so a DTO it cannot describe (for example an inline `Array<{...}>`) stops startup there and the Vitest suites never see it. Give such shapes a named class or an explicit `@ApiProperty`.
+Last verified 2026-12-18: api lint, `tsc --noEmit`, `pnpm build`, unit (75) and e2e (113) tests all pass; frontend lint, `tsc -b`, tests (33) and build pass; a browser smoke test against the real API covered sign-in, invoice from a challan, a partial receipt and the outstanding report.
 
 ## Reference-pattern files
 
@@ -62,6 +63,11 @@ Engineering files say "Reference pattern in this project: see PROJECT.md": this 
 | api | Permission-gated route | `api/src/numbering/numbering.controller.ts` | `@CheckAbility(action, subject)`; routes without one are denied |
 | api | Unit test | `api/src/documents/invoice-calc.spec.ts` | Vitest, `vi.fn()` not `jest.fn()` |
 | api | Integration / e2e test | `api/test/documents.e2e-spec.ts` | Vitest + supertest on real PostgreSQL |
+| frontend | List screen | `frontend/src/ui/ListPage.tsx`, `features/customers/CustomerPages.tsx` | Search, filters in the URL, paging, delete confirm; permission checks with `<Can>` / `useCan` |
+| frontend | Document form with lines | `frontend/src/features/documents/InvoicePages.tsx` | `useEditor` (load, save, server field errors), `LinesEditor`, live totals from `lib/money.ts`, warnings, cancel |
+| frontend | App shell, menu, routes | `frontend/src/layout/AppLayout.tsx`, `layout/nav.ts`, `routes.tsx` | One layout; the menu and the route guards use the same permission checks |
+| frontend | API client and auth | `frontend/src/lib/api.ts`, `auth/AuthProvider.tsx` | Access token in memory, refresh then retry once on 401 |
+| frontend | Component test | `frontend/src/features/documents/ReceiptPages.test.tsx` | Real routes and providers through `test/render.tsx`; MSW handlers per test |
 
 ## Protected paths
 
@@ -83,8 +89,10 @@ Where this project differs from `brain/engineering/` or `brain/policies/` (never
 | `stacks/nestjs.md` | CommonJS-style imports | ESM: relative imports end in `.js`, no `__dirname` (use `import.meta.dirname`) | The scaffold sets `"type": "module"` <!-- TODO: confirm --> |
 | `stacks/nestjs.md` | `class-validator` DTOs | `class-validator` with a global `ValidationPipe` (422 problem-details per field) | Decided 2026-12-18; it is what the brain specifies |
 | `stacks/nestjs.md` | Passport-based JWT | `@nestjs/jwt` with our own global guards (no Passport), HS256, rotating hashed refresh tokens, CASL rules in the DB | Fewer moving parts; same behaviour the brain describes |
-| `stacks/nestjs.md` | TypeORM entities and repositories | Entities only for auth; masters and documents use parameterised SQL through `DataSource` | Documents need aggregates, derived balances and row locks; the schema comes from hand-written migrations || `engineering/*` | ESLint | oxlint (`pnpm lint`) in both codebases | Scaffold default <!-- TODO: confirm --> |
-| `engineering/testing.md` | Frontend tests | None configured yet; add Vitest + Testing Library before the first feature | Scaffold has no runner <!-- TODO: confirm --> |
+| `stacks/nestjs.md` | TypeORM entities and repositories | Entities only for auth; masters and documents use parameterised SQL through `DataSource` | Documents need aggregates, derived balances and row locks; the schema comes from hand-written migrations |
+| `engineering/*` | ESLint | oxlint (`pnpm lint`) in both codebases | Scaffold default <!-- TODO: confirm --> |
+| `stacks/react.md` | Refresh-token transport (left open by the brain) | The refresh token is kept in `sessionStorage` and sent in the request body; the access token stays in memory | The API returns the refresh token in the response body, not a cookie; `sessionStorage` survives a reload but not closing the tab. A cookie transport would need API changes <!-- TODO: confirm --> |
+| `stacks/react.md` | Forms | Controlled inputs with a small `useEditor` hook; server messages shown next to fields | The server is the only validator that counts; no client schema to keep in step <!-- TODO: confirm --> |
 
 ## Environments and access
 
