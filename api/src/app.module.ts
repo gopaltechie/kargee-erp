@@ -9,6 +9,7 @@ import { DocumentsModule } from './documents/documents.module.js';
 import { HealthModule } from './health/health.module.js';
 import { MastersModule } from './masters/masters.module.js';
 import { NumberingModule } from './numbering/numbering.module.js';
+import { ReportsModule } from './reports/reports.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -29,6 +30,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     MastersModule,
     NumberingModule,
     DocumentsModule,
+    ReportsModule,
     HealthModule,
   ],
 })
