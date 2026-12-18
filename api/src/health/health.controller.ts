@@ -1,6 +1,7 @@
 import { Controller, Get, ServiceUnavailableException, VERSION_NEUTRAL } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { DataSource } from 'typeorm';
+import { Public } from '../auth/auth.decorators.js';
 
 export class HealthResponse {
   status!: 'ok';
@@ -10,6 +11,7 @@ export class HealthResponse {
  * Probes for the orchestrator. They are open on purpose: no auth, no secrets in the body, and version-neutral
  * so the path never changes (`/health/live`, `/health/ready`).
  */
+@Public()
 @ApiTags('health')
 @Controller({ path: 'health', version: VERSION_NEUTRAL })
 export class HealthController {

@@ -6,6 +6,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
+import { Public } from '../src/auth/auth.decorators.js';
 import { ConflictError } from '../src/common/errors/domain-error.js';
 
 class CreateThingDto {
@@ -19,6 +20,7 @@ class CreateThingDto {
 }
 
 /** Test-only routes that prove the global pipe and filter behave like production. */
+@Public()
 @Controller({ path: 'things', version: '1' })
 class ThingsController {
   @Post()

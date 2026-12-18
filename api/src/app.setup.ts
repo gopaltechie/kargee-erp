@@ -7,9 +7,8 @@ import { ValidationFailedError } from './common/errors/domain-error.js';
 import { flattenValidationErrors } from './common/errors/validation-errors.js';
 import { ProblemDetailsFilter } from './common/filters/problem-details.filter.js';
 import { requestId } from './common/middleware/request-id.middleware.js';
+import { BEARER_AUTH } from './app.constants.js';
 import { type Env, NodeEnv } from './config/env.validation.js';
-
-export const BEARER_AUTH = 'access-token';
 
 /**
  * Everything that makes the app behave like production: request IDs, security headers, CORS, versioning,

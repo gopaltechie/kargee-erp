@@ -1,6 +1,12 @@
-import { NodeEnv, validateEnv } from './env.validation.js';
+import { NodeEnv, validateDbEnv, validateEnv } from './env.validation.js';
 
-const valid = { DB_HOST: 'localhost', DB_NAME: 'kargee', DB_USER: 'kargee', DB_PASSWORD: 'secret' };
+const valid = {
+  DB_HOST: 'localhost',
+  DB_NAME: 'kargee',
+  DB_USER: 'kargee',
+  DB_PASSWORD: 'secret',
+  JWT_SECRET: 'x'.repeat(32),
+};
 
 describe('validateEnv', () => {
   it('applies defaults for optional settings', () => {
@@ -29,6 +35,16 @@ describe('validateEnv', () => {
   it('rejects an out-of-range port and an unknown NODE_ENV', () => {
     expect(() => validateEnv({ ...valid, PORT: '70000' })).toThrow(/PORT/);
     expect(() => validateEnv({ ...valid, NODE_ENV: 'staging' })).toThrow(/NODE_ENV/);
+  });
+
+  it('rejects a signing key shorter than 32 characters', () => {
+    expect(() => validateEnv({ ...valid, JWT_SECRET: 'too-short' })).toThrow(/JWT_SECRET/);
+  });
+
+  it('validates only the database settings for the migration CLI', () => {
+    const { JWT_SECRET: _omitted, ...dbOnly } = valid;
+
+    expect(validateDbEnv(dbOnly).DB_NAME).toBe('kargee');
   });
 
   it('rejects a boolean that is not true or false', () => {
