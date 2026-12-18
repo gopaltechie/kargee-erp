@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Can, useCan } from '../auth/auth-context'
 import { type Page, usePage, useRemove } from '../data/queries'
 import { ConfirmDialog } from './ConfirmDialog'
@@ -64,14 +65,16 @@ export function ListPage<T extends { id: number }>({ title, noun, path, basePath
       key: 'actions',
       header: '',
       render: (row) => (
-        <span className="row-actions">
-          <Link className="icon-btn" to={`${basePath}/${row.id}`} aria-label={`Open ${noun} ${openLabel(row)}`} title="Open">
-            <Pencil size={18} aria-hidden="true" />
-          </Link>
+        <span className="flex justify-end gap-1">
+          <Button asChild variant="ghost" size="icon" title="Open">
+            <Link to={`${basePath}/${row.id}`} aria-label={`Open ${noun} ${openLabel(row)}`}>
+              <Pencil aria-hidden="true" />
+            </Link>
+          </Button>
           {deletable && can('delete', subject) ? (
-            <button type="button" className="icon-btn" onClick={() => setPendingDelete(row)} aria-label={`Delete ${noun} ${openLabel(row)}`} title="Delete">
-              <Trash2 size={18} aria-hidden="true" />
-            </button>
+            <Button type="button" variant="ghost" size="icon" onClick={() => setPendingDelete(row)} aria-label={`Delete ${noun} ${openLabel(row)}`} title="Delete">
+              <Trash2 aria-hidden="true" />
+            </Button>
           ) : null}
         </span>
       ),
@@ -80,19 +83,21 @@ export function ListPage<T extends { id: number }>({ title, noun, path, basePath
 
   return (
     <>
-      <div className="page-head">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1>{title}</h1>
-        <div className="actions">
+        <div className="flex flex-wrap gap-2">
           {extra}
           <Can I="create" a={subject}>
-            <Link className="btn primary" to={`${basePath}/new`}>
-              <Plus size={18} aria-hidden="true" /> New {noun}
-            </Link>
+            <Button asChild>
+              <Link to={`${basePath}/new`}>
+                <Plus aria-hidden="true" /> New {noun}
+              </Link>
+            </Button>
           </Can>
         </div>
       </div>
 
-      <div className="toolbar" role="search">
+      <div className="mb-3 grid grid-cols-1 items-end gap-2 sm:grid-cols-2 lg:grid-cols-4 print:hidden" role="search">
         <TextField label="Search" value={value('q')} onChange={(next) => set('q', next)} placeholder={`Search ${title.toLowerCase()}`} />
         {filters.company ? <EntitySelect label="Company" path="/companies" value={value('companyId')} onChange={(next) => set('companyId', next)} placeholder="All" /> : null}
         {filters.customer ? <EntitySelect label="Customer" path="/customers" value={value('customerId')} onChange={(next) => set('customerId', next)} placeholder="All" /> : null}

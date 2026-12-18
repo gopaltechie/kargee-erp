@@ -1,4 +1,13 @@
-import { useEffect, useRef } from 'react'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 
 interface ConfirmDialogProps {
   open: boolean
@@ -11,29 +20,26 @@ interface ConfirmDialogProps {
   onCancel: () => void
 }
 
-/** A native `<dialog>`: focus is trapped, Esc cancels. */
+/** shadcn AlertDialog (Radix): focus is trapped and restored, Esc cancels. */
 export function ConfirmDialog({ open, title, message, confirmLabel, danger, busy, onConfirm, onCancel }: ConfirmDialogProps) {
-  const ref = useRef<HTMLDialogElement>(null)
-
-  useEffect(() => {
-    const dialog = ref.current
-    if (!dialog) return
-    if (open && !dialog.open) dialog.showModal?.()
-    if (!open && dialog.open) dialog.close?.()
-  }, [open])
-
   return (
-    <dialog ref={ref} onCancel={(event) => { event.preventDefault(); onCancel() }} aria-labelledby="confirm-title">
-      <h2 id="confirm-title">{title}</h2>
-      <p style={{ margin: '0.75rem 0 1rem' }}>{message}</p>
-      <div className="form-actions" style={{ marginTop: 0, justifyContent: 'flex-end' }}>
-        <button type="button" className="btn" onClick={onCancel} disabled={busy}>
-          Keep
-        </button>
-        <button type="button" className={`btn ${danger ? 'danger' : 'primary'}`} onClick={onConfirm} disabled={busy}>
-          {confirmLabel}
-        </button>
-      </div>
-    </dialog>
+    <AlertDialog open={open} onOpenChange={(next) => { if (!next) onCancel() }}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{message}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={busy}>Keep</AlertDialogCancel>
+          <AlertDialogAction
+            disabled={busy}
+            variant={danger ? 'destructive' : 'default'}
+            onClick={(event) => { event.preventDefault(); onConfirm() }}
+          >
+            {confirmLabel}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   )
 }

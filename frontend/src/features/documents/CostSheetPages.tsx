@@ -9,6 +9,7 @@ import { formatDate, todayIso } from '../../lib/format'
 import { orNull, str } from '../shared'
 import { DocHeader } from './parts'
 import { useRecordId } from './useRecordId'
+import { Panel } from '@/ui/Panel'
 
 const ROLL_FIELDS = ['rollTimeStart', 'rollTimeEnd', 'rollsPerMin', 'rollWt', 'defaultRpm', 'actualRpm', 'actualRevRoll', 'efficiency', 'hourlyProduction', 'knitRate', 'sampleCost'] as const
 type RollKey = (typeof ROLL_FIELDS)[number]
@@ -137,8 +138,8 @@ export function CostSheetFormPage() {
   const { form, patch, fieldErrors: errors, doc } = editor
   return (
     <EditorFrame title={editor.isNew ? 'New cost efficiency sheet' : `Cost sheet ${doc?.number ?? ''}`} backTo="/cost-efficiency" backLabel="Cost sheets" subject="Costeff" isNew={editor.isNew} loading={editor.loading} saving={editor.saving} saved={editor.saved} error={editor.error} onSave={() => void editor.save()}>
-      <div className="card">
-        <div className="form-grid cols-3">
+      <Panel>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <DocHeader
             companyId={form.companyId}
             customerId={form.customerId}
@@ -157,11 +158,11 @@ export function CostSheetFormPage() {
           <DecimalField label="Sample cost" value={form.sampleCost} onChange={(sampleCost) => patch({ sampleCost })} error={errors.sampleCost} />
         </div>
         <TextAreaField label="Remarks" value={form.remarks} onChange={(remarks) => patch({ remarks })} error={errors.remarks} maxLength={1000} />
-        <p className="muted">This sheet records a machine run. Every figure is typed; nothing is calculated.</p>
-      </div>
-      <div className="card">
+        <p className="text-muted-foreground">This sheet records a machine run. Every figure is typed; nothing is calculated.</p>
+      </Panel>
+      <Panel>
         <LinesEditor<RollForm> title="Rolls" lines={form.rolls} onChange={(rolls) => patch({ rolls })} newLine={emptyRoll} errorPrefix="rolls" fieldErrors={errors} columns={rollColumns(errors)} addLabel="Add roll" />
-      </div>
+      </Panel>
     </EditorFrame>
   )
 }

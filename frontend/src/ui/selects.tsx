@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { useQueryClient } from '@tanstack/react-query'
 import { ApiError } from '../lib/api'
 import { LOOKUP_KINDS, type LookupKind, useAddLookup, useEntityOptions, useLookup } from '../data/queries'
@@ -66,9 +69,9 @@ export function LookupSelect({ label, kind, value, onChange, error, required, di
         {adding ? (
           <AddOption kind={kind} onDone={(id) => { setAdding(false); if (id !== undefined) onChange(String(id)) }} />
         ) : (
-          <button type="button" className="btn ghost small" onClick={() => setAdding(true)} disabled={disabled}>
-            <Plus size={16} aria-hidden="true" /> New {LOOKUP_KINDS.find((entry) => entry.kind === kind)?.label.toLowerCase()}
-          </button>
+          <Button type="button" variant="ghost" size="sm" className="mt-1" onClick={() => setAdding(true)} disabled={disabled}>
+            <Plus aria-hidden="true" /> New {LOOKUP_KINDS.find((entry) => entry.kind === kind)?.label.toLowerCase()}
+          </Button>
         )}
       </Can>
     </div>
@@ -92,10 +95,9 @@ function AddOption({ kind, onDone }: { kind: LookupKind; onDone: (id?: number) =
   return (
     <Field label="New name" error={failure}>
       {({ id, describedBy, invalid }) => (
-        <span style={{ display: 'flex', gap: '0.5rem' }}>
-          <input
+        <span className="flex gap-2">
+          <Input
             id={id}
-            className="input"
             value={name}
             maxLength={150}
             autoFocus
@@ -107,8 +109,8 @@ function AddOption({ kind, onDone }: { kind: LookupKind; onDone: (id?: number) =
               if (event.key === 'Escape') onDone()
             }}
           />
-          <button type="button" className="btn primary small" onClick={save} disabled={add.isPending}>Add</button>
-          <button type="button" className="btn small" onClick={() => onDone()}>Cancel</button>
+          <Button type="button" size="sm" onClick={save} disabled={add.isPending}>Add</Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => onDone()}>Cancel</Button>
         </span>
       )}
     </Field>
@@ -120,15 +122,15 @@ export function LookupCell({ label, kind, value, onChange, error }: { label: str
   const { data = [] } = useLookup(kind)
   return (
     <>
-      <select className="select" aria-label={label} value={value} onChange={(event) => onChange(event.target.value)} aria-invalid={Boolean(error)} title={error}>
-        <option value="">—</option>
+      <NativeSelect aria-label={label} value={value} onChange={(event) => onChange(event.target.value)} aria-invalid={Boolean(error)} title={error}>
+        <NativeSelectOption value="">—</NativeSelectOption>
         {data.map((option) => (
-          <option key={option.id} value={option.id}>
+          <NativeSelectOption key={option.id} value={option.id}>
             {option.name}
-          </option>
+          </NativeSelectOption>
         ))}
-      </select>
-      {error ? <span className="error" role="alert">{error}</span> : null}
+      </NativeSelect>
+      {error ? <span className="text-sm text-destructive" role="alert">{error}</span> : null}
     </>
   )
 }

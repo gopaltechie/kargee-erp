@@ -12,6 +12,7 @@ import { totalOf } from '../../lib/money'
 import { idOrNull, idText, intOrNull, orNull, str } from '../shared'
 import { DocHeader, LinkPicker } from './parts'
 import { useRecordId } from './useRecordId'
+import { Panel } from '@/ui/Panel'
 
 interface GrnLineRow {
   countId: number
@@ -182,8 +183,8 @@ export function GrnFormPage() {
 
   return (
     <EditorFrame title={editor.isNew ? 'New GRN' : `GRN ${editor.doc?.number ?? ''}`} backTo="/grns" backLabel="GRNs" subject="Grn" isNew={editor.isNew} loading={editor.loading} saving={editor.saving} saved={editor.saved} error={editor.error} onSave={() => void editor.save()}>
-      <div className="card">
-        <div className="form-grid cols-3">
+      <Panel>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <DocHeader
             companyId={form.companyId}
             customerId={form.customerId}
@@ -199,8 +200,8 @@ export function GrnFormPage() {
           <DateField label="Customer's DC date" value={form.partyDcDate} onChange={(partyDcDate) => patch({ partyDcDate })} error={errors.partyDcDate} />
         </div>
         <TextAreaField label="Remarks" value={form.remarks} onChange={(remarks) => patch({ remarks })} error={errors.remarks} maxLength={1000} />
-      </div>
-      <div className="card">
+      </Panel>
+      <Panel>
         <LinkPicker
           title="Contracts this yarn is received against"
           path="/contracts"
@@ -212,12 +213,12 @@ export function GrnFormPage() {
           onFill={(ids) => void fill(ids)}
           fillLabel="Start lines from the selected contracts"
         />
-        {fillError ? <p className="error" role="alert">{fillError}</p> : null}
-      </div>
-      <div className="card">
+        {fillError ? <p className="text-sm text-destructive" role="alert">{fillError}</p> : null}
+      </Panel>
+      <Panel>
         <LinesEditor<GrnLineForm> lines={form.lines} onChange={(lines) => patch({ lines })} newLine={emptyLine} errorPrefix="lines" fieldErrors={errors} columns={grnColumns(errors)} />
-        <div className="totals"><div className="grand"><span>Total net weight</span><span className="num">{formatWeight(total)} kg</span></div></div>
-      </div>
+        <div className="mt-3 ml-auto grid max-w-sm gap-1.5 [&>div]:flex [&>div]:justify-between [&>div]:gap-4"><div className="border-t-2 pt-1.5 font-extrabold"><span>Total net weight</span><span className="text-right tabular-nums">{formatWeight(total)} kg</span></div></div>
+      </Panel>
     </EditorFrame>
   )
 }

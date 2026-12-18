@@ -14,6 +14,13 @@ import { ErrorNotice } from '../../ui/Notice'
 import { idText, orNull, str } from '../shared'
 import { DocHeader } from './parts'
 import { useRecordId } from './useRecordId'
+import { Button } from '@/components/ui/button'
+import { Panel } from '@/ui/Panel'
+import { Alert } from '@/components/ui/alert'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { StatusBadge } from '@/ui/StatusBadge'
 
 type Mode = 'cash' | 'cheque' | 'online_transfer'
 
@@ -134,7 +141,7 @@ export function ReceiptList() {
         { key: 'customer', header: 'Customer', render: (row) => row.customer },
         { key: 'mode', header: 'Mode', render: (row) => MODES.find((mode) => mode.value === row.paymentMode)?.label ?? row.paymentMode },
         { key: 'total', header: 'Amount', numeric: true, render: (row) => formatMoney(row.totalAmount) },
-        { key: 'status', header: 'Status', render: (row) => <span className={`badge ${row.status === 'active' ? 'ok' : 'danger'}`}>{row.status === 'active' ? 'Active' : 'Cancelled'}</span> },
+        { key: 'status', header: 'Status', render: (row) => <StatusBadge tone={row.status === 'active' ? 'ok' : 'danger'}>{row.status === 'active' ? 'Active' : 'Cancelled'}</StatusBadge> },
       ]}
     />
   )
@@ -219,16 +226,16 @@ export function ReceiptFormPage() {
         actions={
           doc && !cancelled ? (
             <Can I="cancel" a="Receipt">
-              <button type="button" className="btn danger" onClick={() => setConfirmCancel(true)}>
+              <Button variant="destructive" type="button" onClick={() => setConfirmCancel(true)}>
                 Cancel receipt
-              </button>
+              </Button>
             </Can>
           ) : null
         }
       >
         <ErrorNotice error={cancelError} />
-        <div className="card">
-          <div className="form-grid cols-3">
+        <Panel>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <DocHeader
               companyId={form.companyId}
               customerId={form.customerId}
@@ -251,74 +258,73 @@ export function ReceiptFormPage() {
             {form.paymentMode === 'online_transfer' ? <TextField label="Transfer reference" value={form.onlineTransferId} onChange={(onlineTransferId) => patch({ onlineTransferId })} error={errors.onlineTransferId} hint="Helpful for matching the bank statement; not required" /> : null}
           </div>
           <TextAreaField label="Remarks" value={form.remarks} onChange={(remarks) => patch({ remarks })} error={errors.remarks} maxLength={1000} />
-        </div>
+        </Panel>
 
-        <div className="card">
+        <Panel>
           <h2>Invoices to settle</h2>
-          {!ready ? <p className="muted">Choose a company and customer to see their open invoices.</p> : open.isPending ? <p role="status">Loading…</p> : rows.length === 0 ? <p className="muted">This customer has no invoice with an outstanding balance.</p> : (
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col"><span className="sr-only">Settle</span></th>
-                    <th scope="col">Invoice</th>
-                    <th scope="col">Date</th>
-                    <th scope="col" className="num">Invoice amount</th>
-                    <th scope="col" className="num">Outstanding</th>
-                    <th scope="col" className="num">Received</th>
-                    <th scope="col" className="num">Discount / adjustment</th>
-                  </tr>
-                </thead>
-                <tbody>
+          {!ready ? <p className="text-muted-foreground">Choose a company and customer to see their open invoices.</p> : open.isPending ? <p role="status">Loading…</p> : rows.length === 0 ? <p className="text-muted-foreground">This customer has no invoice with an outstanding balance.</p> : (
+            <div className="rounded-lg border">
+              <Table className="min-w-[40rem]">
+                <TableHeader>
+                  <TableRow className="bg-muted/50 hover:bg-muted/50">
+                    <TableHead scope="col"><span className="sr-only">Settle</span></TableHead>
+                    <TableHead scope="col">Invoice</TableHead>
+                    <TableHead scope="col">Date</TableHead>
+                    <TableHead scope="col" className="text-right">Invoice amount</TableHead>
+                    <TableHead scope="col" className="text-right">Outstanding</TableHead>
+                    <TableHead scope="col" className="text-right">Received</TableHead>
+                    <TableHead scope="col" className="text-right">Discount / adjustment</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {rows.map((row) => {
                     const entry = form.applied[row.invoiceId]
                     const ticked = entry !== undefined
                     const available = formatScaled(amountOrZero(row.outstanding), 2)
                     const over = ticked && amountOrZero(entry.receivedAmount) + amountOrZero(entry.debitCharges) > amountOrZero(row.outstanding)
                     return (
-                      <tr key={row.invoiceId}>
-                        <td>
-                          <input
-                            type="checkbox"
+                      <TableRow key={row.invoiceId}>
+                        <TableCell>
+                          <Checkbox
                             aria-label={`Settle ${row.number}`}
                             checked={ticked}
-                            onChange={(event) => setApplied(row.invoiceId, event.target.checked ? { receivedAmount: available, debitCharges: '' } : null)}
+                            onCheckedChange={(checked) => setApplied(row.invoiceId, checked === true ? { receivedAmount: available, debitCharges: '' } : null)}
                           />
-                        </td>
-                        <td><Link to={`/invoices/${row.invoiceId}`}>{row.number}</Link></td>
-                        <td>{formatDate(row.invoiceDate)}</td>
-                        <td className="num">{formatMoney(row.invoiceAmount)}</td>
-                        <td className="num">{formatMoney(row.outstanding)}</td>
-                        <td>
-                          <input className="input num" aria-label={`Received for ${row.number}`} inputMode="decimal" disabled={!ticked} value={entry?.receivedAmount ?? ''} aria-invalid={over} onChange={(event) => setApplied(row.invoiceId, { receivedAmount: event.target.value, debitCharges: entry?.debitCharges ?? '' })} />
-                        </td>
-                        <td>
-                          <input className="input num" aria-label={`Discount for ${row.number}`} inputMode="decimal" disabled={!ticked} value={entry?.debitCharges ?? ''} aria-invalid={over} onChange={(event) => setApplied(row.invoiceId, { receivedAmount: entry?.receivedAmount ?? '', debitCharges: event.target.value })} />
-                          {over ? <span className="error" role="alert">More than the outstanding {formatMoney(row.outstanding)}</span> : null}
-                        </td>
-                      </tr>
+                        </TableCell>
+                        <TableCell><Link to={`/invoices/${row.invoiceId}`}>{row.number}</Link></TableCell>
+                        <TableCell>{formatDate(row.invoiceDate)}</TableCell>
+                        <TableCell className="text-right tabular-nums">{formatMoney(row.invoiceAmount)}</TableCell>
+                        <TableCell className="text-right tabular-nums">{formatMoney(row.outstanding)}</TableCell>
+                        <TableCell>
+                          <Input className="min-w-28 text-right tabular-nums" aria-label={`Received for ${row.number}`} inputMode="decimal" disabled={!ticked} value={entry?.receivedAmount ?? ''} aria-invalid={over} onChange={(event) => setApplied(row.invoiceId, { receivedAmount: event.target.value, debitCharges: entry?.debitCharges ?? '' })} />
+                        </TableCell>
+                        <TableCell>
+                          <Input className="min-w-28 text-right tabular-nums" aria-label={`Discount for ${row.number}`} inputMode="decimal" disabled={!ticked} value={entry?.debitCharges ?? ''} aria-invalid={over} onChange={(event) => setApplied(row.invoiceId, { receivedAmount: entry?.receivedAmount ?? '', debitCharges: event.target.value })} />
+                          {over ? <span className="text-sm text-destructive" role="alert">More than the outstanding {formatMoney(row.outstanding)}</span> : null}
+                        </TableCell>
+                      </TableRow>
                     )
                   })}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
           {lineProblems.length > 0 ? (
-            <div className="notice error" role="alert" style={{ marginTop: '0.5rem' }}>
-              <ul>
+            <Alert variant="destructive" className="mt-2">
+              <ul className="list-disc pl-5">
                 {lineProblems.map(([field, message]) => (
                   <li key={field}>{field === 'lines' ? message : `${field.replace(/^lines\.(\d+)\./, (_all, index: string) => `Line ${Number(index) + 1}: `)}${message}`}</li>
                 ))}
               </ul>
-            </div>
+            </Alert>
           ) : null}
-          <div className="totals" aria-label="Receipt totals">
-            <div><span>Received</span><span className="num">{formatMoney(totals.received)}</span></div>
-            <div><span>Discount / adjustment</span><span className="num">{formatMoney(totals.debit)}</span></div>
-            <div className="grand"><span>Total settled</span><span className="num">{formatMoney(totals.total)}</span></div>
+          <div className="mt-3 ml-auto grid max-w-sm gap-1.5 [&>div]:flex [&>div]:justify-between [&>div]:gap-4" aria-label="Receipt totals">
+            <div><span>Received</span><span className="text-right tabular-nums">{formatMoney(totals.received)}</span></div>
+            <div><span>Discount / adjustment</span><span className="text-right tabular-nums">{formatMoney(totals.debit)}</span></div>
+            <div className="border-t-2 pt-1.5 font-extrabold"><span>Total settled</span><span className="text-right tabular-nums">{formatMoney(totals.total)}</span></div>
           </div>
-          <p className="muted">The outstanding balance comes from the server. A receipt can never settle more than an invoice's outstanding.</p>
-        </div>
+          <p className="text-muted-foreground">The outstanding balance comes from the server. A receipt can never settle more than an invoice's outstanding.</p>
+        </Panel>
       </EditorFrame>
       <ConfirmDialog
         open={confirmCancel}

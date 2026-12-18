@@ -1,6 +1,7 @@
 import type { FormEvent, ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { useCan } from '../auth/auth-context'
 import type { ApiError } from '../lib/api'
 import { ErrorNotice, Notice } from './Notice'
@@ -36,19 +37,19 @@ export function EditorFrame({ title, backTo, backLabel, subject, isNew, loading,
 
   return (
     <form onSubmit={submit} noValidate>
-      <div className="page-head">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link to={backTo} className="no-print" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-            <ArrowLeft size={16} aria-hidden="true" /> {backLabel}
+          <Link to={backTo} className="inline-flex items-center gap-1 print:hidden">
+            <ArrowLeft className="size-4" aria-hidden="true" /> {backLabel}
           </Link>
           <h1>{title}</h1>
         </div>
-        <div className="actions no-print">
+        <div className="flex flex-wrap gap-2 print:hidden">
           {actions}
           {allowed ? (
-            <button type="submit" className="btn primary" disabled={saving || loading}>
+            <Button type="submit" disabled={saving || loading}>
               {saving ? 'Saving…' : 'Save'}
-            </button>
+            </Button>
           ) : null}
         </div>
       </div>
@@ -62,7 +63,7 @@ export function EditorFrame({ title, backTo, backLabel, subject, isNew, loading,
         </Notice>
       ))}
       <ErrorNotice error={error} />
-      {loading ? <p className="empty" role="status">Loading…</p> : <fieldset disabled={!allowed || saving} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>{children}</fieldset>}
+      {loading ? <p className="p-8 text-center text-muted-foreground" role="status">Loading…</p> : <fieldset disabled={!allowed || saving} className="m-0 min-w-0 border-0 p-0">{children}</fieldset>}
     </form>
   )
 }

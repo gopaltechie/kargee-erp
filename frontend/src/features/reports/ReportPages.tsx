@@ -8,6 +8,9 @@ import { type Column, DataTable } from '../../ui/DataTable'
 import { DateField } from '../../ui/Field'
 import { ErrorNotice } from '../../ui/Notice'
 import { EntitySelect, LookupSelect } from '../../ui/selects'
+import { Button } from '@/components/ui/button'
+import { Panel } from '@/ui/Panel'
+import { Tile } from '@/ui/Tile'
 
 interface ReceivedRow {
   grnId: number
@@ -74,41 +77,41 @@ export function TallyPage() {
 
   return (
     <>
-      <div className="page-head">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1>Tally statement</h1>
-        <div className="actions">
-          <button type="button" className="btn" onClick={() => window.print()} disabled={!data}>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" type="button" onClick={() => window.print()} disabled={!data}>
             <Printer size={18} aria-hidden="true" /> Print
-          </button>
+          </Button>
         </div>
       </div>
-      <div className="toolbar no-print" role="search">
+      <div className="mb-3 flex flex-wrap items-end gap-2 print:hidden" role="search">
         <EntitySelect label="Customer" path="/customers" value={customerId} onChange={setCustomerId} required />
         <EntitySelect label="Company (heading only)" path="/companies" value={companyId} onChange={setCompanyId} placeholder="None" />
         <LookupSelect label="Style" kind="style" value={styleId} onChange={setStyleId} />
         <DateField label="From" value={from} onChange={setFrom} />
         <DateField label="To" value={to} onChange={setTo} />
       </div>
-      {customerId === '' ? <p className="empty">Choose a customer to see their tally.</p> : null}
+      {customerId === '' ? <p className="p-8 text-center text-muted-foreground">Choose a customer to see their tally.</p> : null}
       <ErrorNotice error={report.error} />
       {data ? (
         <>
-          <div className="card">
+          <Panel>
             <h2>{data.customer.name}</h2>
-            {data.company ? <p className="muted">{data.company.name}</p> : null}
-            <div className="tiles" style={{ marginTop: '0.75rem' }}>
-              <div className="tile"><span className="label">Yarn received</span><span className="value">{formatWeight(data.totals.receivedTotal)}</span></div>
-              <div className="tile"><span className="label">Fabric delivered</span><span className="value">{formatWeight(data.totals.deliveredFabric)}</span></div>
-              <div className="tile"><span className="label">Yarn delivered</span><span className="value">{formatWeight(data.totals.deliveredYarn)}</span></div>
-              <div className="tile"><span className="label">Balance with us (kg)</span><span className="value">{formatWeight(data.totals.difference)}</span></div>
+            {data.company ? <p className="text-muted-foreground">{data.company.name}</p> : null}
+            <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
+              <Tile label="Yarn received" value={formatWeight(data.totals.receivedTotal)} />
+              <Tile label="Fabric delivered" value={formatWeight(data.totals.deliveredFabric)} />
+              <Tile label="Yarn delivered" value={formatWeight(data.totals.deliveredYarn)} />
+              <Tile label="Balance with us (kg)" value={formatWeight(data.totals.difference)} />
             </div>
-            <p className="muted" style={{ marginTop: '0.5rem' }}>Received is counted by the customer's own DC weight. Sample lines are not included. A positive balance means more yarn came in than went out.</p>
-          </div>
-          <h2 style={{ margin: '1rem 0 0.5rem' }}>Yarn received</h2>
+            <p className="mt-2 text-muted-foreground">Received is counted by the customer's own DC weight. Sample lines are not included. A positive balance means more yarn came in than went out.</p>
+          </Panel>
+          <h2 className="mt-4 mb-2">Yarn received</h2>
           <DataTable caption="Yarn received" columns={receivedColumns} rows={data.received} rowKey={(row) => `${row.grnId}-${row.count}-${row.color}-${row.dcWt}-${row.excess}`} empty="No yarn received in this period" />
-          <h2 style={{ margin: '1rem 0 0.5rem' }}>Fabric delivered</h2>
+          <h2 className="mt-4 mb-2">Fabric delivered</h2>
           <DataTable caption="Fabric delivered" columns={deliveredColumns} rows={data.delivered.fabric} rowKey={(row) => `${row.dcId}-${row.description}-${row.weight}-${row.rolls}`} empty="No fabric delivered in this period" />
-          <h2 style={{ margin: '1rem 0 0.5rem' }}>Yarn delivered</h2>
+          <h2 className="mt-4 mb-2">Yarn delivered</h2>
           <DataTable caption="Yarn delivered" columns={deliveredColumns} rows={data.delivered.yarn} rowKey={(row) => `${row.dcId}-${row.description}-${row.weight}-${row.rolls}`} empty="No yarn delivered in this period" />
         </>
       ) : null}
@@ -151,34 +154,34 @@ export function OutstandingPage() {
 
   return (
     <>
-      <div className="page-head">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1>Customer outstanding</h1>
-        <div className="actions">
-          <button type="button" className="btn" onClick={() => window.print()} disabled={!data}>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" type="button" onClick={() => window.print()} disabled={!data}>
             <Printer size={18} aria-hidden="true" /> Print
-          </button>
+          </Button>
         </div>
       </div>
-      <div className="toolbar no-print" role="search">
+      <div className="mb-3 flex flex-wrap items-end gap-2 print:hidden" role="search">
         <EntitySelect label="Customer" path="/customers" value={customerId} onChange={setCustomerId} placeholder="All customers" />
         <EntitySelect label="Company" path="/companies" value={companyId} onChange={setCompanyId} placeholder="All companies" />
         <DateField label="Invoices from" value={from} onChange={setFrom} />
         <DateField label="Invoices to" value={to} onChange={setTo} />
       </div>
       <ErrorNotice error={report.error} />
-      {report.isPending ? <p className="empty" role="status">Loading…</p> : null}
+      {report.isPending ? <p className="p-8 text-center text-muted-foreground" role="status">Loading…</p> : null}
       {data ? (
         <>
-          <div className="tiles">
-            <div className="tile"><span className="label">Total outstanding</span><span className="value">{formatMoney(data.grandTotal)}</span></div>
-            <div className="tile"><span className="label">Open invoices</span><span className="value">{data.invoiceCount}</span></div>
-            <div className="tile"><span className="label">Customers owing</span><span className="value">{data.customers.length}</span></div>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
+            <Tile label="Total outstanding" value={formatMoney(data.grandTotal)} />
+            <Tile label="Open invoices" value={data.invoiceCount} />
+            <Tile label="Customers owing" value={data.customers.length} />
           </div>
-          {data.customers.length === 0 ? <p className="empty">Nothing is outstanding.</p> : null}
+          {data.customers.length === 0 ? <p className="p-8 text-center text-muted-foreground">Nothing is outstanding.</p> : null}
           {data.customers.map((entry) => (
-            <section key={entry.customerId} style={{ marginTop: '1rem' }} aria-label={entry.customer}>
-              <h2 style={{ marginBottom: '0.5rem' }}>
-                {entry.customer} <span className="muted">· {entry.invoiceCount} invoice{entry.invoiceCount === 1 ? '' : 's'} · {formatMoney(entry.totalBalance)}</span>
+            <section key={entry.customerId} className="mt-4" aria-label={entry.customer}>
+              <h2 className="mb-2">
+                {entry.customer} <span className="text-muted-foreground">· {entry.invoiceCount} invoice{entry.invoiceCount === 1 ? '' : 's'} · {formatMoney(entry.totalBalance)}</span>
               </h2>
               <DataTable caption={`Outstanding invoices of ${entry.customer}`} columns={invoiceColumns} rows={entry.invoices} rowKey={(row) => row.invoiceId} />
             </section>

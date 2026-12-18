@@ -9,6 +9,7 @@ import { idText, orNull, str } from '../shared'
 import { DocHeader } from './parts'
 import { useRecordId } from './useRecordId'
 import { emptyStyledLine, styledColumns, styledLineFromServer, styledLinePayload, type StyledLineForm, type StyledLineRow } from './StyledLines'
+import { Panel } from '@/ui/Panel'
 
 interface Quote {
   id: number
@@ -100,8 +101,8 @@ export function QuoteFormPage() {
       error={editor.error}
       onSave={() => void editor.save()}
     >
-      <div className="card">
-        <div className="form-grid cols-3">
+      <Panel>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <DocHeader
             companyId={form.companyId}
             customerId={form.customerId}
@@ -117,15 +118,15 @@ export function QuoteFormPage() {
           <TextField label="Approver email" value={form.approverEmail} onChange={(approverEmail) => patch({ approverEmail })} error={errors.approverEmail} type="email" />
         </div>
         <TextAreaField label="Note" value={form.note} onChange={(note) => patch({ note })} error={errors.note} maxLength={2000} />
-        {editor.doc?.number ? <p className="muted">Number {editor.doc.number}, assigned when the quote was saved.</p> : <p className="muted">The number is assigned when you save.</p>}
+        {editor.doc?.number ? <p className="text-muted-foreground">Number {editor.doc.number}, assigned when the quote was saved.</p> : <p className="text-muted-foreground">The number is assigned when you save.</p>}
         {editor.doc?.usedByContracts && editor.doc.usedByContracts.length > 0 ? (
           <p>Used by contracts: {editor.doc.usedByContracts.map((contract) => <Link key={contract.id} to={`/contracts/${contract.id}`}>{contract.number} </Link>)}</p>
         ) : null}
-      </div>
-      <div className="card">
+      </Panel>
+      <Panel>
         <LinesEditor<StyledLineForm> lines={form.lines} onChange={(lines) => patch({ lines })} newLine={emptyStyledLine} errorPrefix="lines" fieldErrors={errors} columns={styledColumns(errors, false)} />
-        <p className="muted" style={{ marginTop: '0.5rem' }}>Sample lines carry no weight or rate and are left out of the total.</p>
-      </div>
+        <p className="mt-2 text-muted-foreground">Sample lines carry no weight or rate and are left out of the total.</p>
+      </Panel>
     </EditorFrame>
   )
 }

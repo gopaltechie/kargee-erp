@@ -6,6 +6,8 @@ import { cellError } from '../../ui/line-errors'
 import { ListPage } from '../../ui/ListPage'
 import { useEditor } from '../../data/useEditor'
 import { str } from '../shared'
+import { Panel } from '@/ui/Panel'
+import { StatusBadge } from '@/ui/StatusBadge'
 
 interface Contact {
   id?: number
@@ -84,7 +86,7 @@ export function CustomerList() {
         { key: 'city', header: 'City', render: (row) => row.city ?? '' },
         { key: 'gstin', header: 'GSTIN', render: (row) => row.gstin ?? '' },
         { key: 'mobile', header: 'Mobile', render: (row) => row.mobile ?? '' },
-        { key: 'active', header: 'Status', render: (row) => <span className={`badge ${row.active ? 'ok' : ''}`}>{row.active ? 'Active' : 'Inactive'}</span> },
+        { key: 'active', header: 'Status', render: (row) => <StatusBadge tone={row.active ? 'ok' : 'neutral'}>{row.active ? 'Active' : 'Inactive'}</StatusBadge> },
       ]}
     />
   )
@@ -108,8 +110,8 @@ export function CustomerForm() {
       error={editor.error}
       onSave={() => void editor.save()}
     >
-      <div className="card">
-        <div className="form-grid">
+      <Panel>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <TextField label="Name" value={form.name} onChange={(name) => patch({ name })} error={fieldErrors.name} required maxLength={150} />
           <TextField label="GSTIN" value={form.gstin} onChange={(gstin) => patch({ gstin: gstin.toUpperCase() })} error={fieldErrors.gstin} maxLength={15} hint="15 characters, e.g. 33AAAAA0000A1Z5" />
           <TextField label="Address" value={form.address} onChange={(address) => patch({ address })} error={fieldErrors.address} />
@@ -121,8 +123,8 @@ export function CustomerForm() {
           <TextField label="Fax" value={form.fax} onChange={(fax) => patch({ fax })} error={fieldErrors.fax} />
           <CheckField label="Active" checked={form.active} onChange={(active) => patch({ active })} />
         </div>
-      </div>
-      <div className="card">
+      </Panel>
+      <Panel>
         <LinesEditor<ContactForm>
           title="Contacts"
           lines={form.contacts}
@@ -138,7 +140,7 @@ export function CustomerForm() {
             { header: 'Designation', render: (line, _index, set) => <CellInput label="Designation" value={line.designation} onChange={(designation) => set({ designation })} /> },
           ]}
         />
-      </div>
+      </Panel>
     </EditorFrame>
   )
 }

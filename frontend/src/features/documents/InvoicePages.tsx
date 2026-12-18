@@ -18,6 +18,10 @@ import { LookupCell } from '../../ui/selects'
 import { idOrNull, idText, orNull, str } from '../shared'
 import { DocHeader, LinkPicker } from './parts'
 import { useRecordId } from './useRecordId'
+import { Button } from '@/components/ui/button'
+import { Panel } from '@/ui/Panel'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { StatusBadge, type Tone } from '@/ui/StatusBadge'
 
 interface InvoiceLineRow {
   dcId: number | null
@@ -134,7 +138,7 @@ const toPayload = (form: InvoiceForm) => ({
   })),
 })
 
-const STATUS_BADGE: Record<Invoice['status'], { label: string; tone: string }> = {
+const STATUS_BADGE: Record<Invoice['status'], { label: string; tone: Tone }> = {
   pending: { label: 'Pending', tone: 'warn' },
   paid: { label: 'Paid', tone: 'ok' },
   cancelled: { label: 'Cancelled', tone: 'danger' },
@@ -156,7 +160,7 @@ export function InvoiceList() {
         { key: 'customer', header: 'Customer', render: (row) => row.customer },
         { key: 'net', header: 'Amount', numeric: true, render: (row) => formatMoney(row.netAmount) },
         { key: 'due', header: 'Outstanding', numeric: true, render: (row) => formatMoney(row.outstanding) },
-        { key: 'status', header: 'Status', render: (row) => <span className={`badge ${STATUS_BADGE[row.status].tone}`}>{STATUS_BADGE[row.status].label}</span> },
+        { key: 'status', header: 'Status', render: (row) => <StatusBadge tone={STATUS_BADGE[row.status].tone}>{STATUS_BADGE[row.status].label}</StatusBadge> },
       ]}
     />
   )
@@ -173,13 +177,13 @@ function invoiceColumns(errors: Record<string, string>, amounts: Array<string | 
       header: 'Per',
       narrow: true,
       render: (line, _index, set) => (
-        <select className="select" aria-label="Per" value={line.per} onChange={(event) => set({ per: event.target.value as 'Kgs' | 'Pcs' })}>
-          <option value="Kgs">Kgs</option>
-          <option value="Pcs">Pcs</option>
-        </select>
+        <NativeSelect aria-label="Per" value={line.per} onChange={(event) => set({ per: event.target.value as 'Kgs' | 'Pcs' })}>
+          <NativeSelectOption value="Kgs">Kgs</NativeSelectOption>
+          <NativeSelectOption value="Pcs">Pcs</NativeSelectOption>
+        </NativeSelect>
       ),
     },
-    { header: 'Amount', numeric: true, render: (_line, index) => <span className="num">{amounts[index] ? formatMoney(amounts[index]) : ''}</span> },
+    { header: 'Amount', numeric: true, render: (_line, index) => <span className="text-right tabular-nums">{amounts[index] ? formatMoney(amounts[index]) : ''}</span> },
   ]
 }
 
@@ -265,14 +269,14 @@ export function InvoiceFormPage() {
         actions={
           doc ? (
             <>
-              <button type="button" className="btn" onClick={() => window.print()}>
+              <Button variant="outline" type="button" onClick={() => window.print()}>
                 <Printer size={18} aria-hidden="true" /> Print
-              </button>
+              </Button>
               {!cancelled ? (
                 <Can I="cancel" a="Invoice">
-                  <button type="button" className="btn danger" onClick={() => setConfirmCancel(true)}>
+                  <Button variant="destructive" type="button" onClick={() => setConfirmCancel(true)}>
                     Cancel invoice
-                  </button>
+                  </Button>
                 </Can>
               ) : null}
             </>
@@ -281,14 +285,14 @@ export function InvoiceFormPage() {
       >
         <ErrorNotice error={cancelError} />
         {doc && badge ? (
-          <p style={{ marginBottom: '0.75rem' }}>
-            <span className={`badge ${badge.tone}`}>{badge.label}</span>{' '}
-            {doc.status !== 'cancelled' ? <>Outstanding <strong className="num">{formatMoney(doc.outstanding)}</strong></> : null}
+          <p className="mb-3">
+            <StatusBadge tone={badge.tone}>{badge.label}</StatusBadge>{' '}
+            {doc.status !== 'cancelled' ? <>Outstanding <strong className="text-right tabular-nums">{formatMoney(doc.outstanding)}</strong></> : null}
             {doc.receipts.length > 0 ? <> · Receipts: {doc.receipts.map((receipt) => <Link key={receipt.id} to={`/receipts/${receipt.id}`}>{receipt.number}{receipt.cancelled ? ' (cancelled)' : ''} </Link>)}</> : null}
           </p>
         ) : null}
-        <div className="card">
-          <div className="form-grid cols-3">
+        <Panel>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <DocHeader
               companyId={form.companyId}
               customerId={form.customerId}
@@ -310,10 +314,10 @@ export function InvoiceFormPage() {
             {text('destination', 'Destination')}
           </div>
           <TextAreaField label="Delivery details" value={form.deliveryDetails} onChange={(deliveryDetails) => patch({ deliveryDetails })} error={errors.deliveryDetails} maxLength={1000} />
-        </div>
+        </Panel>
 
         {editor.isNew ? (
-          <div className="card no-print">
+          <Panel className="print:hidden">
             <LinkPicker
               title="Bill delivery challans"
               path="/delivery-challans"
@@ -326,30 +330,30 @@ export function InvoiceFormPage() {
               onFill={(ids) => void fill(ids)}
               fillLabel="Copy lines from the selected challans"
             />
-            {prefillError ? <p className="error" role="alert">{prefillError}</p> : null}
-          </div>
+            {prefillError ? <p className="text-sm text-destructive" role="alert">{prefillError}</p> : null}
+          </Panel>
         ) : null}
 
-        <div className="card">
+        <Panel>
           <LinesEditor<InvoiceLineForm> lines={form.lines} onChange={(lines) => patch({ lines })} newLine={emptyLine} errorPrefix="lines" fieldErrors={errors} columns={invoiceColumns(errors, figures.lineAmounts)} />
-          <div className="form-grid cols-3" style={{ marginTop: '0.75rem' }}>
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <DecimalField label="CGST %" value={form.cgstPercent} onChange={(cgstPercent) => patch({ cgstPercent })} error={errors.cgstPercent} hint="With SGST, for sales inside the state" />
             <DecimalField label="SGST %" value={form.sgstPercent} onChange={(sgstPercent) => patch({ sgstPercent })} error={errors.sgstPercent} />
             <DecimalField label="IGST %" value={form.igstPercent} onChange={(igstPercent) => patch({ igstPercent })} error={errors.igstPercent} hint="Instead of CGST and SGST, for other states" />
           </div>
-          {errors.taxes ?? errors.tax ? <p className="error" role="alert">{errors.taxes ?? errors.tax}</p> : null}
-          <div className="totals" aria-label="Invoice totals">
-            <div><span>Total weight</span><span className="num">{formatWeight(figures.totalWeight)} kg</span></div>
-            <div><span>Taxable amount</span><span className="num">{formatMoney(figures.totalAmount)}</span></div>
-            {form.cgstPercent ? <div><span>CGST</span><span className="num">{formatMoney(figures.cgstAmount)}</span></div> : null}
-            {form.sgstPercent ? <div><span>SGST</span><span className="num">{formatMoney(figures.sgstAmount)}</span></div> : null}
-            {form.igstPercent ? <div><span>IGST</span><span className="num">{formatMoney(figures.igstAmount)}</span></div> : null}
-            <div><span>Rounded off</span><span className="num">{formatMoney(figures.roundedOff)}</span></div>
-            <div className="grand"><span>Net amount</span><span className="num">{formatMoney(figures.netAmount)}</span></div>
+          {errors.taxes ?? errors.tax ? <p className="text-sm text-destructive" role="alert">{errors.taxes ?? errors.tax}</p> : null}
+          <div className="mt-3 ml-auto grid max-w-sm gap-1.5 [&>div]:flex [&>div]:justify-between [&>div]:gap-4" aria-label="Invoice totals">
+            <div><span>Total weight</span><span className="text-right tabular-nums">{formatWeight(figures.totalWeight)} kg</span></div>
+            <div><span>Taxable amount</span><span className="text-right tabular-nums">{formatMoney(figures.totalAmount)}</span></div>
+            {form.cgstPercent ? <div><span>CGST</span><span className="text-right tabular-nums">{formatMoney(figures.cgstAmount)}</span></div> : null}
+            {form.sgstPercent ? <div><span>SGST</span><span className="text-right tabular-nums">{formatMoney(figures.sgstAmount)}</span></div> : null}
+            {form.igstPercent ? <div><span>IGST</span><span className="text-right tabular-nums">{formatMoney(figures.igstAmount)}</span></div> : null}
+            <div><span>Rounded off</span><span className="text-right tabular-nums">{formatMoney(figures.roundedOff)}</span></div>
+            <div className="border-t-2 pt-1.5 font-extrabold"><span>Net amount</span><span className="text-right tabular-nums">{formatMoney(figures.netAmount)}</span></div>
           </div>
-          <p style={{ marginTop: '0.75rem' }}><strong>Amount in words:</strong> {amountInWords(figures.netAmount)}</p>
-          <p className="muted no-print">Figures update as you type. The server recalculates everything when you save and its result is final.</p>
-        </div>
+          <p className="mt-3"><strong>Amount in words:</strong> {amountInWords(figures.netAmount)}</p>
+          <p className="text-muted-foreground print:hidden">Figures update as you type. The server recalculates everything when you save and its result is final.</p>
+        </Panel>
       </EditorFrame>
       <ConfirmDialog
         open={confirmCancel}

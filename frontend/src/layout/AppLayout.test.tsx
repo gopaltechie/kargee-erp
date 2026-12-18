@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { API, renderApp, signedInAs } from '../test/render'
 import { server } from '../test/server'
+import { mockViewport } from '../test/viewport'
 
 const emptyPage = HttpResponse.json({ items: [], total: 0, page: 1, pageSize: 25 })
 
@@ -42,11 +43,12 @@ describe('app layout', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     await user.click(toggle)
     expect(screen.getByRole('button', { name: /expand sidebar/i })).toHaveAttribute('aria-expanded', 'false')
-    expect(container.querySelector('.app')).toHaveAttribute('data-collapsed', 'true')
+    expect(container.querySelector('[data-slot="sidebar"]')).toHaveAttribute('data-state', 'collapsed')
     expect(window.localStorage.getItem('kargee.sidebar')).toBe('collapsed')
   })
 
   it('opens the drawer and closes it with Escape', async () => {
+    mockViewport('mobile')
     signedInAs([{ action: 'read', subject: 'Invoice' }])
     server.use(http.get(`${API}/invoices`, () => emptyPage))
     renderApp('/invoices')
@@ -54,6 +56,7 @@ describe('app layout', () => {
     const open = await screen.findByRole('button', { name: /open menu/i })
     await user.click(open)
     expect(open).toHaveAttribute('aria-expanded', 'true')
+    expect(await screen.findByRole('link', { name: 'Invoices' })).toBeInTheDocument()
     await user.keyboard('{Escape}')
     expect(open).toHaveAttribute('aria-expanded', 'false')
   })

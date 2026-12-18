@@ -6,6 +6,10 @@ import { formatDate } from '../../lib/format'
 import { ErrorNotice, Notice } from '../../ui/Notice'
 import { CheckField, TextField } from '../../ui/Field'
 import { EntitySelect } from '../../ui/selects'
+import { Button } from '@/components/ui/button'
+import { Panel } from '@/ui/Panel'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { StatusBadge } from '@/ui/StatusBadge'
 
 type DocType = 'quote' | 'contract' | 'grn' | 'dc' | 'invoice' | 'receipt' | 'po' | 'costeff'
 
@@ -60,43 +64,49 @@ export function NumberingPage() {
 
   return (
     <>
-      <div className="page-head">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1>Numbering</h1>
       </div>
-      <div className="card">
-        <div className="form-grid">
+      <Panel>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <EntitySelect label="Company" path="/companies" value={companyId} onChange={setCompanyId} placeholder="Choose a company" />
         </div>
-        <p className="muted" style={{ marginTop: '0.5rem' }}>
+        <p className="mt-2 text-muted-foreground">
           Changes apply to documents created afterwards. Existing numbers are never changed. Use <code>{'{FY}'}</code> for 26-27 and <code>{'{FY4}'}</code> for 2026-27.
         </p>
-      </div>
+      </Panel>
       <ErrorNotice error={series.error} />
       {series.data?.map((entry) => (
         <SeriesCard key={`${companyId}-${entry.docType}-${entry.prefix}-${entry.suffix}-${entry.digits}-${entry.nextValue}`} companyId={companyId} entry={entry} />
       ))}
       {log.data && log.data.length > 0 ? (
-        <div className="card">
+        <Panel>
           <h2>Change log</h2>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr><th>When</th><th>Document</th><th>What</th><th>Reason</th><th>By</th></tr>
-              </thead>
-              <tbody>
+          <div className="rounded-lg border">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-muted/50 hover:bg-muted/50">
+                  <TableHead>When</TableHead>
+                  <TableHead>Document</TableHead>
+                  <TableHead>What</TableHead>
+                  <TableHead>Reason</TableHead>
+                  <TableHead>By</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {log.data.map((entryLog) => (
-                  <tr key={entryLog.id}>
-                    <td>{formatDate(entryLog.changedAt)}</td>
-                    <td>{LABELS[entryLog.docType]}</td>
-                    <td>{entryLog.action === 'reset' ? `Next number ${String(entryLog.oldValues.nextValue)} → ${String(entryLog.newValues.nextValue)}` : 'Format changed'}</td>
-                    <td>{entryLog.reason}</td>
-                    <td>{entryLog.changedBy}</td>
-                  </tr>
+                  <TableRow key={entryLog.id}>
+                    <TableCell>{formatDate(entryLog.changedAt)}</TableCell>
+                    <TableCell>{LABELS[entryLog.docType]}</TableCell>
+                    <TableCell className="whitespace-normal">{entryLog.action === 'reset' ? `Next number ${String(entryLog.oldValues.nextValue)} → ${String(entryLog.newValues.nextValue)}` : 'Format changed'}</TableCell>
+                    <TableCell className="whitespace-normal">{entryLog.reason}</TableCell>
+                    <TableCell>{entryLog.changedBy}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
-        </div>
+        </Panel>
       ) : null}
     </>
   )
@@ -136,12 +146,12 @@ function SeriesCard({ companyId, entry }: { companyId: string; entry: Series }) 
   const resetErrors = reset.error instanceof ApiError ? reset.error.fieldMessages : {}
 
   return (
-    <section className="card" aria-label={`${LABELS[entry.docType]} numbering`}>
+    <Panel role="region" aria-label={`${LABELS[entry.docType]} numbering`}>
       <h2>
-        {LABELS[entry.docType]} <span className="badge">Next: {entry.preview}</span>
+        {LABELS[entry.docType]} <StatusBadge>Next: {entry.preview}</StatusBadge>
       </h2>
       <Can I="update" a="Numbering">
-        <div className="form-grid cols-4" style={{ marginTop: '0.75rem' }}>
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <TextField label="Prefix" value={prefix} onChange={setPrefix} error={errors.prefix} maxLength={30} />
           <TextField label="Suffix" value={suffix} onChange={setSuffix} error={errors.suffix} maxLength={30} />
           <TextField label="Digits" value={digits} onChange={setDigits} error={errors.digits} inputMode="numeric" />
@@ -150,27 +160,26 @@ function SeriesCard({ companyId, entry }: { companyId: string; entry: Series }) 
         <CheckField label="Restart every fiscal year (1 April)" checked={restartYearly} onChange={setRestartYearly} />
         <TextField label="Reason for change (optional)" value={reason} onChange={setReason} maxLength={500} />
         {save.error && !(save.error.message === '' ) ? <ErrorNotice error={save.error} /> : null}
-        <div className="form-actions">
-          <button type="button" className="btn primary" disabled={save.isPending} onClick={() => { setNotice(null); save.mutate() }}>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button type="button" disabled={save.isPending} onClick={() => { setNotice(null); save.mutate() }}>
             Save format
-          </button>
+          </Button>
         </div>
       </Can>
       <Can I="reset" a="Numbering">
-        <h3 style={{ marginTop: '1rem' }}>Set next number</h3>
-        <div className="form-grid cols-3">
+        <h3 className="mt-4">Set next number</h3>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <TextField label="Next number" value={nextNumber} onChange={setNextNumber} error={resetErrors.nextNumber} inputMode="numeric" />
           <TextField label="Reason" value={resetReason} onChange={setResetReason} maxLength={500} />
-          <div className="field">
-            <span className="label">&nbsp;</span>
-            <button type="button" className="btn" disabled={reset.isPending || !nextNumber} onClick={() => { setNotice(null); reset.mutate() }}>
+          <div className="flex flex-col justify-end">
+            <Button variant="outline" type="button" disabled={reset.isPending || !nextNumber} onClick={() => { setNotice(null); reset.mutate() }}>
               Set next number
-            </button>
+            </Button>
           </div>
         </div>
         {reset.error ? <ErrorNotice error={reset.error} /> : null}
       </Can>
       {notice ? <Notice>{notice}</Notice> : null}
-    </section>
+    </Panel>
   )
 }

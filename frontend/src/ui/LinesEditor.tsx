@@ -1,5 +1,9 @@
 import type { ReactNode } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
+import { Alert } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { cn } from 'cn'
 import { lineErrorList } from './line-errors'
 
 export interface LineColumn<T> {
@@ -30,52 +34,52 @@ export function LinesEditor<T>({ title = 'Lines', lines, onChange, columns, newL
 
   return (
     <section aria-label={title}>
-      <h2 style={{ marginBottom: '0.5rem' }}>{title}</h2>
-      <div className="lines">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col" style={{ width: '2.5rem' }}>#</th>
+      <h2 className="mb-2">{title}</h2>
+      <div className="rounded-lg border">
+        <Table className="min-w-[44rem]">
+          <TableHeader>
+            <TableRow className="bg-muted/50 hover:bg-muted/50">
+              <TableHead scope="col" className="w-10 px-2 text-xs font-bold uppercase">#</TableHead>
               {columns.map((column) => (
-                <th key={column.header} scope="col" className={column.numeric ? 'num' : undefined}>
+                <TableHead key={column.header} scope="col" className={cn('px-2 text-xs font-bold tracking-wide uppercase', column.numeric && 'text-right')}>
                   {column.header}
-                </th>
+                </TableHead>
               ))}
-              <th scope="col"><span className="sr-only">Remove</span></th>
-            </tr>
-          </thead>
-          <tbody>
+              <TableHead scope="col" className="px-2"><span className="sr-only">Remove</span></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {lines.map((line, index) => (
-              <tr key={index}>
-                <td className="muted">{index + 1}</td>
+              <TableRow key={index}>
+                <TableCell className="p-1.5 text-muted-foreground">{index + 1}</TableCell>
                 {columns.map((column) => (
-                  <td key={column.header} className={column.narrow ? 'narrow' : undefined}>
+                  <TableCell key={column.header} className={cn('p-1.5 align-top whitespace-normal [&_input]:min-w-24 [&_select]:min-w-24', column.narrow && '[&_input]:min-w-[4.5rem]')}>
                     {column.render(line, index, (patch) => setLine(index, patch))}
-                  </td>
+                  </TableCell>
                 ))}
-                <td>
-                  <button type="button" className="icon-btn" aria-label={`Remove line ${index + 1}`} disabled={lines.length <= minLines} onClick={() => onChange(lines.filter((_, at) => at !== index))}>
-                    <Trash2 size={18} aria-hidden="true" />
-                  </button>
-                </td>
-              </tr>
+                <TableCell className="p-1.5">
+                  <Button type="button" variant="ghost" size="icon" aria-label={`Remove line ${index + 1}`} disabled={lines.length <= minLines} onClick={() => onChange(lines.filter((_, at) => at !== index))}>
+                    <Trash2 aria-hidden="true" />
+                  </Button>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
       {messages.length > 0 ? (
-        <div className="notice error" role="alert" style={{ marginTop: '0.5rem' }}>
-          <ul>
+        <Alert variant="destructive" className="mt-2">
+          <ul className="list-disc pl-5">
             {messages.map((message) => (
               <li key={message}>{message}</li>
             ))}
           </ul>
-        </div>
+        </Alert>
       ) : null}
-      <div className="form-actions" style={{ marginTop: '0.5rem' }}>
-        <button type="button" className="btn small" onClick={() => onChange([...lines, newLine()])}>
-          <Plus size={16} aria-hidden="true" /> {addLabel}
-        </button>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <Button type="button" variant="outline" size="sm" onClick={() => onChange([...lines, newLine()])}>
+          <Plus aria-hidden="true" /> {addLabel}
+        </Button>
       </div>
     </section>
   )

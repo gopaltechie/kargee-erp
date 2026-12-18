@@ -12,6 +12,10 @@ import { formatDate, formatWeight, todayIso } from '../../lib/format'
 import { idOrNull, idText, intOrNull, orNull, str } from '../shared'
 import { DocHeader, LinkPicker } from './parts'
 import { useRecordId } from './useRecordId'
+import { Button } from '@/components/ui/button'
+import { Panel } from '@/ui/Panel'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { StatusBadge } from '@/ui/StatusBadge'
 
 type LineType = 'fabric' | 'yarn' | 'sample'
 
@@ -136,7 +140,7 @@ export function ChallanList() {
         { key: 'customer', header: 'Customer', render: (row) => row.customer },
         { key: 'rolls', header: 'Rolls', numeric: true, render: (row) => row.totalRolls },
         { key: 'weight', header: 'Weight (kg)', numeric: true, render: (row) => formatWeight(row.totalWeight) },
-        { key: 'billed', header: 'Billing', render: (row) => <span className={`badge ${row.billed ? 'ok' : 'warn'}`}>{row.billed ? 'Billed' : 'Not billed'}</span> },
+        { key: 'billed', header: 'Billing', render: (row) => <StatusBadge tone={row.billed ? 'ok' : 'warn'}>{row.billed ? 'Billed' : 'Not billed'}</StatusBadge> },
       ]}
     />
   )
@@ -152,11 +156,11 @@ function challanColumns(errors: Record<string, string>): Array<LineColumn<DcLine
       header: 'Type',
       render: (line, index, set) => (
         <>
-          <select className="select" aria-label="Line type" value={line.lineType} onChange={(event) => set({ lineType: event.target.value as LineType })} aria-invalid={Boolean(cellError(errors, 'lines', index, 'lineType'))}>
+          <NativeSelect aria-label="Line type" value={line.lineType} onChange={(event) => set({ lineType: event.target.value as LineType })} aria-invalid={Boolean(cellError(errors, 'lines', index, 'lineType'))}>
             {(Object.keys(TYPE_LABEL) as LineType[]).map((type) => (
-              <option key={type} value={type}>{TYPE_LABEL[type]}</option>
+              <NativeSelectOption key={type} value={type}>{TYPE_LABEL[type]}</NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
         </>
       ),
     },
@@ -198,10 +202,10 @@ export function ChallanFormPage() {
       saved={editor.saved}
       error={editor.error}
       onSave={() => void editor.save()}
-      actions={doc && !doc.billed ? <Link className="btn" to={`/invoices/new?dcIds=${doc.id}`}>Create invoice</Link> : null}
+      actions={doc && !doc.billed ? <Button asChild variant="outline"><Link to={`/invoices/new?dcIds=${doc.id}`}>Create invoice</Link></Button> : null}
     >
-      <div className="card">
-        <div className="form-grid cols-3">
+      <Panel>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <DocHeader
             companyId={form.companyId}
             customerId={form.customerId}
@@ -218,21 +222,21 @@ export function ChallanFormPage() {
         </div>
         <TextAreaField label="Remarks" value={form.remarks} onChange={(remarks) => patch({ remarks })} error={errors.remarks} maxLength={1000} />
         {doc ? (
-          <p className="muted">
+          <p className="text-muted-foreground">
             Total {doc.totalRolls} rolls, {formatWeight(doc.totalWeight)} kg.{' '}
             {doc.invoices.length > 0 ? <>Invoices: {doc.invoices.map((invoice) => <Link key={invoice.id} to={`/invoices/${invoice.id}`}>{invoice.number}{invoice.cancelled ? ' (cancelled)' : ''} </Link>)}</> : 'Not billed yet.'}
           </p>
         ) : null}
-      </div>
-      <div className="card form-grid">
+      </Panel>
+      <div className="my-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <LinkPicker title="GRNs delivered against" path="/grns" companyId={form.companyId} customerId={form.customerId} selected={form.grnIds} known={form.grnLabels} onChange={(grnIds) => patch({ grnIds })} onFill={(ids) => void fill(ids)} fillLabel="Start lines from the selected GRNs" />
         <LinkPicker title="Contracts" path="/contracts" companyId={form.companyId} customerId={form.customerId} selected={form.contractIds} known={form.contractLabels} onChange={(contractIds) => patch({ contractIds })} />
-        {fillError ? <p className="error" role="alert">{fillError}</p> : null}
+        {fillError ? <p className="text-sm text-destructive" role="alert">{fillError}</p> : null}
       </div>
-      <div className="card">
+      <Panel>
         <LinesEditor<DcLineForm> lines={form.lines} onChange={(lines) => patch({ lines })} newLine={emptyLine} errorPrefix="lines" fieldErrors={errors} columns={challanColumns(errors)} />
-        <p className="muted" style={{ marginTop: '0.5rem' }}>Fabric and sample lines can be billed. Fabric and yarn lines appear on the tally statement.</p>
-      </div>
+        <p className="mt-2 text-muted-foreground">Fabric and sample lines can be billed. Fabric and yarn lines appear on the tally statement.</p>
+      </Panel>
     </EditorFrame>
   )
 }

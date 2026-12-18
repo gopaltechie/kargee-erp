@@ -11,6 +11,7 @@ import { idOrNull, idText, orNull, str } from '../shared'
 import { DocHeader, LinkPicker } from './parts'
 import { useRecordId } from './useRecordId'
 import { emptyStyledLine, styledColumns, styledLineFromServer, styledLinePayload, type StyledLineForm, type StyledLineRow } from './StyledLines'
+import { Panel } from '@/ui/Panel'
 
 interface Contract {
   id: number
@@ -122,8 +123,8 @@ export function ContractFormPage() {
       error={editor.error}
       onSave={() => void editor.save()}
     >
-      <div className="card">
-        <div className="form-grid cols-3">
+      <Panel>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <DocHeader
             companyId={form.companyId}
             customerId={form.customerId}
@@ -139,8 +140,8 @@ export function ContractFormPage() {
           <DateField label="End date" value={form.endDate} onChange={(endDate) => patch({ endDate })} error={errors.endDate} />
           <DecimalField label="Agreed weight (kg)" value={form.weight} onChange={(weight) => patch({ weight })} error={errors.weight} hint="Typed, not added up from the lines" />
         </div>
-      </div>
-      <div className="card">
+      </Panel>
+      <Panel>
         <LinkPicker
           title="Quotes this contract is based on"
           path="/quotes"
@@ -152,11 +153,11 @@ export function ContractFormPage() {
           onFill={(ids) => void fill(ids)}
           fillLabel="Copy lines from the selected quotes"
         />
-        {fillError ? <p className="error" role="alert">{fillError}</p> : null}
-      </div>
-      <div className="card">
+        {fillError ? <p className="text-sm text-destructive" role="alert">{fillError}</p> : null}
+      </Panel>
+      <Panel>
         <LinesEditor<StyledLineForm> lines={form.lines} onChange={(lines) => patch({ lines })} newLine={emptyStyledLine} errorPrefix="lines" fieldErrors={errors} columns={styledColumns(errors, true)} />
-      </div>
+      </Panel>
     </EditorFrame>
   )
 }

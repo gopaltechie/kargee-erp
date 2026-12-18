@@ -1,4 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { Alert } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
 
 interface State {
   failed: boolean
@@ -19,9 +21,14 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
   override render(): ReactNode {
     if (!this.state.failed) return this.props.children
     return (
-      <div className="notice error" role="alert" style={{ margin: '1rem' }}>
-        This screen hit a problem. <button type="button" className="btn small" onClick={() => window.location.reload()}>Reload</button>
-      </div>
+      <Alert variant="destructive" className="m-4 w-auto">
+        <div className="flex flex-wrap items-center gap-3">
+          This screen hit a problem.
+          <Button type="button" variant="outline" size="sm" onClick={() => window.location.reload()}>
+            Reload
+          </Button>
+        </div>
+      </Alert>
     )
   }
 }

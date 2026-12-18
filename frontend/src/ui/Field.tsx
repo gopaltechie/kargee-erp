@@ -1,4 +1,9 @@
 import { type ReactNode, useId } from 'react'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { Textarea } from '@/components/ui/textarea'
 
 interface FieldProps {
   label: string
@@ -14,18 +19,18 @@ export function Field({ label, error, hint, required, children }: FieldProps) {
   const messageId = `${id}-msg`
   const describedBy = error || hint ? messageId : undefined
   return (
-    <div className="field">
-      <label htmlFor={id}>
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <Label htmlFor={id}>
         {label}
-        {required ? <span className="req" aria-hidden="true"> *</span> : null}
-      </label>
+        {required ? <span className="text-destructive" aria-hidden="true"> *</span> : null}
+      </Label>
       {children({ id, describedBy, invalid: Boolean(error) })}
       {error ? (
-        <span id={messageId} className="error" role="alert">
+        <span id={messageId} className="text-sm text-destructive" role="alert">
           {error}
         </span>
       ) : hint ? (
-        <span id={messageId} className="hint">
+        <span id={messageId} className="text-sm text-muted-foreground">
           {hint}
         </span>
       ) : null}
@@ -53,9 +58,8 @@ export function TextField({ label, value, onChange, error, hint, required, readO
   return (
     <Field label={label} error={error} hint={hint} required={required}>
       {({ id, describedBy, invalid }) => (
-        <input
+        <Input
           id={id}
-          className="input"
           type={type}
           value={value}
           onChange={(event) => onChange(event.target.value)}
@@ -96,9 +100,8 @@ export function TextAreaField({ label, value, onChange, error, maxLength, rows }
   return (
     <Field label={label} error={error}>
       {({ id, describedBy, invalid }) => (
-        <textarea
+        <Textarea
           id={id}
-          className="textarea"
           value={value}
           rows={rows}
           maxLength={maxLength}
@@ -131,9 +134,9 @@ export function SelectField({ label, value, onChange, options, error, required, 
   return (
     <Field label={label} error={error} required={required}>
       {({ id, describedBy, invalid }) => (
-        <select
+        <NativeSelect
           id={id}
-          className="select"
+          className="w-full"
           value={value}
           disabled={disabled}
           onChange={(event) => onChange(event.target.value)}
@@ -141,13 +144,13 @@ export function SelectField({ label, value, onChange, options, error, required, 
           aria-describedby={describedBy}
           aria-required={required}
         >
-          <option value="">{placeholder}</option>
+          <NativeSelectOption value="">{placeholder}</NativeSelectOption>
           {options.map((option) => (
-            <option key={option.value} value={option.value}>
+            <NativeSelectOption key={option.value} value={option.value}>
               {option.label}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
+        </NativeSelect>
       )}
     </Field>
   )
@@ -155,10 +158,10 @@ export function SelectField({ label, value, onChange, options, error, required, 
 
 export function CheckField({ label, checked, onChange, disabled }: { label: string; checked: boolean; onChange: (checked: boolean) => void; disabled?: boolean }) {
   return (
-    <label className="check">
-      <input type="checkbox" checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)} />
+    <Label className="min-h-10 gap-2 font-normal">
+      <Checkbox checked={checked} disabled={disabled} onCheckedChange={(value) => onChange(value === true)} />
       {label}
-    </label>
+    </Label>
   )
 }
 
@@ -175,8 +178,7 @@ export function CellInput({ label, value, onChange, error, inputMode, type = 'te
 }) {
   return (
     <>
-      <input
-        className="input"
+      <Input
         type={type}
         aria-label={label}
         value={value}
@@ -187,7 +189,7 @@ export function CellInput({ label, value, onChange, error, inputMode, type = 'te
         aria-invalid={Boolean(error)}
         title={error}
       />
-      {error ? <span className="error" role="alert">{error}</span> : null}
+      {error ? <span className="text-sm text-destructive" role="alert">{error}</span> : null}
     </>
   )
 }

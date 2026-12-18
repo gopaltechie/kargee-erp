@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { useAuth } from './auth-context'
+import { Alert } from '@/components/ui/alert'
 
 /** Sends signed-out visitors to the login page and remembers where they were going. */
 export function RequireAuth({ children }: { children: ReactNode }) {
@@ -8,7 +9,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const location = useLocation()
   if (status === 'loading') {
     return (
-      <p className="empty" role="status">
+      <p className="p-8 text-center text-muted-foreground" role="status">
         Loading…
       </p>
     )
@@ -22,9 +23,9 @@ export function RequireAbility({ action, subject, children }: { action: string; 
   const { ability } = useAuth()
   if (!ability.can(action, subject)) {
     return (
-      <div className="notice error" role="alert">
-        Access restricted. You do not have permission to open this page.
-      </div>
+      <Alert variant="destructive">
+        <div>Access restricted. You do not have permission to open this page.</div>
+      </Alert>
     )
   }
   return <>{children}</>

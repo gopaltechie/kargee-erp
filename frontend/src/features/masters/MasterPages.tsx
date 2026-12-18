@@ -7,6 +7,7 @@ import { ListPage } from '../../ui/ListPage'
 import { useEditor } from '../../data/useEditor'
 import { formatDate } from '../../lib/format'
 import { str } from '../shared'
+import { Panel } from '@/ui/Panel'
 
 const recordId = (id: string | undefined) => (id && id !== 'new' ? Number(id) : undefined)
 
@@ -67,9 +68,9 @@ export function CompanyFormPage() {
   )
   return (
     <EditorFrame title={editor.isNew ? 'New company' : (editor.doc?.name ?? 'Company')} backTo="/companies" backLabel="Companies" subject="Company" isNew={editor.isNew} loading={editor.loading} saving={editor.saving} saved={editor.saved} error={editor.error} onSave={() => void editor.save()}>
-      <div className="card">
+      <Panel>
         <h2>Details printed on the invoice</h2>
-        <div className="form-grid">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {text('name', 'Name', { required: true, maxLength: 150 })}
           {text('address', 'Address')}
           {text('state', 'State')}
@@ -82,16 +83,16 @@ export function CompanyFormPage() {
           {text('fax', 'Fax')}
           {text('email', 'Email')}
         </div>
-      </div>
-      <div className="card">
+      </Panel>
+      <Panel>
         <h2>Bank details</h2>
-        <div className="form-grid">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {text('accountName', 'Account name')}
           {text('bankName', 'Bank')}
           {text('accountNo', 'Account no')}
           {text('ifscCode', 'IFSC', { maxLength: 11, hint: 'For example HDFC0001234' })}
         </div>
-      </div>
+      </Panel>
     </EditorFrame>
   )
 }
@@ -145,15 +146,15 @@ export function MachineFormPage() {
   const { form, patch, fieldErrors: errors } = editor
   return (
     <EditorFrame title={editor.isNew ? 'New machine' : (editor.doc?.name ?? 'Machine')} backTo="/machines" backLabel="Machines" subject="Machine" isNew={editor.isNew} loading={editor.loading} saving={editor.saving} saved={editor.saved} error={editor.error} onSave={() => void editor.save()}>
-      <div className="card">
-        <div className="form-grid">
+      <Panel>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <TextField label="Name" value={form.name} onChange={(name) => patch({ name })} error={errors.name} required hint="Names may repeat" />
           <TextField label="Make" value={form.make} onChange={(make) => patch({ make })} error={errors.make} />
           <TextField label="Serial" value={form.serial} onChange={(serial) => patch({ serial })} error={errors.serial} />
           <DateField label="Service date" value={form.serviceDate} onChange={(serviceDate) => patch({ serviceDate })} error={errors.serviceDate} />
         </div>
         <TextAreaField label="Remarks" value={form.remarks} onChange={(remarks) => patch({ remarks })} error={errors.remarks} maxLength={1000} />
-      </div>
+      </Panel>
     </EditorFrame>
   )
 }
@@ -234,8 +235,8 @@ export function SupplierFormPage() {
   )
   return (
     <EditorFrame title={editor.isNew ? 'New supplier' : (editor.doc?.name ?? 'Supplier')} backTo="/suppliers" backLabel="Suppliers" subject="Supplier" isNew={editor.isNew} loading={editor.loading} saving={editor.saving} saved={editor.saved} error={editor.error} onSave={() => void editor.save()}>
-      <div className="card">
-        <div className="form-grid">
+      <Panel>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {text('name', 'Name', { required: true, maxLength: 150 })}
           {text('contactPerson', 'Contact person')}
           {text('address', 'Address')}
@@ -249,8 +250,8 @@ export function SupplierFormPage() {
           {text('pan', 'PAN', { maxLength: 10 })}
           <CheckField label="Active" checked={form.active} onChange={(active) => patch({ active })} />
         </div>
-      </div>
-      <div className="card">
+      </Panel>
+      <Panel>
         <LinesEditor<BankForm>
           title="Bank accounts"
           lines={form.bankAccounts}
@@ -269,7 +270,7 @@ export function SupplierFormPage() {
             { header: 'IFSC', render: bankCell('ifscCode', 'IFSC') },
           ]}
         />
-      </div>
+      </Panel>
     </EditorFrame>
   )
 }

@@ -8,6 +8,11 @@ import { ConfirmDialog } from '../../ui/ConfirmDialog'
 import { CheckField, TextField } from '../../ui/Field'
 import { ListPage } from '../../ui/ListPage'
 import { ErrorNotice, Notice } from '../../ui/Notice'
+import { Button } from '@/components/ui/button'
+import { Panel } from '@/ui/Panel'
+import { Group } from '@/ui/Group'
+import { StatusBadge } from '@/ui/StatusBadge'
+import { DataTable } from '@/ui/DataTable'
 
 interface RoleRef {
   id: number
@@ -52,7 +57,7 @@ export function UserList() {
         { key: 'username', header: 'Username', render: (row) => row.username },
         { key: 'name', header: 'Name', render: (row) => row.name },
         { key: 'roles', header: 'Roles', render: (row) => row.roles.map((role) => role.name).join(', ') },
-        { key: 'active', header: 'Status', render: (row) => <span className={`badge ${row.isActive ? 'ok' : 'danger'}`}>{row.isActive ? 'Active' : 'Disabled'}</span> },
+        { key: 'active', header: 'Status', render: (row) => <StatusBadge tone={row.isActive ? 'ok' : 'danger'}>{row.isActive ? 'Active' : 'Disabled'}</StatusBadge> },
       ]}
     />
   )
@@ -61,15 +66,14 @@ export function UserList() {
 function RolePicker({ selected, onChange }: { selected: number[]; onChange: (ids: number[]) => void }) {
   const roles = useRoles()
   return (
-    <fieldset className="card" style={{ margin: 0 }}>
-      <legend style={{ fontWeight: 700, padding: '0 0.25rem' }}>Roles</legend>
+    <Group legend="Roles" className="mt-4 bg-card p-4">
       {roles.data?.map((role) => (
         <div key={role.id}>
           <CheckField label={role.name} checked={selected.includes(role.id)} onChange={(checked) => onChange(checked ? [...selected, role.id] : selected.filter((id) => id !== role.id))} />
-          {role.description ? <span className="muted"> {role.description}</span> : null}
+          {role.description ? <span className="text-muted-foreground"> {role.description}</span> : null}
         </div>
       ))}
-    </fieldset>
+    </Group>
   )
 }
 
@@ -77,7 +81,7 @@ export function UserFormPage() {
   const { id: param } = useParams()
   const id = param && param !== 'new' ? Number(param) : undefined
   const loaded = useQuery({ queryKey: ['record', '/users', id], queryFn: ({ signal }) => api.get<UserRow>(`/users/${id}`, undefined, signal), enabled: id !== undefined })
-  if (id !== undefined && !loaded.data) return loaded.error ? <ErrorNotice error={loaded.error} /> : <p className="empty" role="status">Loading…</p>
+  if (id !== undefined && !loaded.data) return loaded.error ? <ErrorNotice error={loaded.error} /> : <p className="p-8 text-center text-muted-foreground" role="status">Loading…</p>
   return <UserEditor key={id ?? 'new'} id={id} initial={loaded.data} />
 }
 
@@ -119,40 +123,39 @@ function UserEditor({ id, initial }: { id: number | undefined; initial: UserRow 
 
   return (
     <form onSubmit={(event) => { event.preventDefault(); setNotice(null); if (allowed) save.mutate() }} noValidate>
-      <div className="page-head">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <Link to="/users"><ArrowLeft size={16} aria-hidden="true" /> Users</Link>
           <h1>{id === undefined ? 'New user' : (initial?.username ?? 'User')}</h1>
         </div>
-        <div className="actions">
-          {allowed ? <button type="submit" className="btn primary" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save'}</button> : null}
+        <div className="flex flex-wrap gap-2">
+          {allowed ? <Button type="submit" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save'}</Button> : null}
         </div>
       </div>
       {notice ? <Notice>{notice}</Notice> : null}
       <ErrorNotice error={save.error} />
-      <fieldset disabled={!allowed} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
-        <div className="card">
-          <div className="form-grid">
+      <fieldset disabled={!allowed} className="m-0 min-w-0 border-0 p-0">
+        <Panel>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <TextField label="Username" value={username} onChange={setUsername} error={errors.username} required readOnly={id !== undefined} autoComplete="off" hint={id === undefined ? 'Letters, digits, dot, dash and underscore' : undefined} />
             <TextField label="Name" value={name} onChange={setName} error={errors.name} required />
             {id === undefined ? <TextField label="Initial password" value={password} onChange={setPassword} error={errors.password} type="password" required autoComplete="new-password" /> : <CheckField label="Account is active" checked={isActive} onChange={setIsActive} />}
           </div>
-        </div>
+        </Panel>
         <RolePicker selected={roleIds} onChange={setRoleIds} />
       </fieldset>
       {id !== undefined ? (
         <Can I="update" a="User">
-          <div className="card">
+          <Panel>
             <h2>Reset password</h2>
-            <div className="form-grid">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <TextField label="New password" value={newPassword} onChange={setNewPassword} error={resetErrors.password} type="password" autoComplete="new-password" />
-              <div className="field">
-                <span className="label">&nbsp;</span>
-                <button type="button" className="btn" disabled={reset.isPending || !newPassword} onClick={() => { setNotice(null); reset.mutate() }}>Set password</button>
+              <div className="flex flex-col justify-end">
+                <Button variant="outline" type="button" disabled={reset.isPending || !newPassword} onClick={() => { setNotice(null); reset.mutate() }}>Set password</Button>
               </div>
             </div>
             <ErrorNotice error={reset.error} />
-          </div>
+          </Panel>
         </Can>
       ) : null}
     </form>
@@ -171,35 +174,34 @@ export function RoleList() {
   const can = useCan()
   return (
     <>
-      <div className="page-head">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1>Roles</h1>
-        <div className="actions">
-          <Can I="create" a="Role"><Link className="btn primary" to="/roles/new">New role</Link></Can>
+        <div className="flex flex-wrap gap-2">
+          <Can I="create" a="Role"><Button asChild><Link to="/roles/new">New role</Link></Button></Can>
         </div>
       </div>
       <ErrorNotice error={roles.error ?? remove.error} />
-      <div className="table-wrap">
-        <table className="stack">
-          <caption className="sr-only">Roles</caption>
-          <thead><tr><th scope="col">Name</th><th scope="col">Description</th><th scope="col" className="num">Permissions</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
-          <tbody>
-            {roles.data?.map((role) => (
-              <tr key={role.id}>
-                <td data-label="Name">{role.name} {role.isSystem ? <span className="badge">System</span> : null}</td>
-                <td data-label="Description">{role.description}</td>
-                <td data-label="Permissions" className="num">{role.permissionIds.length}</td>
-                <td data-label="">
-                  <span className="row-actions">
-                    <Link className="btn small" to={`/roles/${role.id}`}>Open</Link>
-                    {!role.isSystem && can('delete', 'Role') ? <button type="button" className="btn small danger" onClick={() => setPending(role)}>Delete</button> : null}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {roles.isPending ? <p className="empty" role="status">Loading…</p> : null}
-      </div>
+      <DataTable
+        caption="Roles"
+        loading={roles.isPending}
+        rows={roles.data ?? []}
+        rowKey={(role) => role.id}
+        columns={[
+          { key: 'name', header: 'Name', render: (role) => <>{role.name} {role.isSystem ? <StatusBadge>System</StatusBadge> : null}</> },
+          { key: 'description', header: 'Description', render: (role) => role.description },
+          { key: 'permissions', header: 'Permissions', numeric: true, render: (role) => role.permissionIds.length },
+          {
+            key: 'actions',
+            header: '',
+            render: (role) => (
+              <span className="flex justify-end gap-1">
+                <Button asChild variant="outline" size="sm"><Link to={`/roles/${role.id}`}>Open</Link></Button>
+                {!role.isSystem && can('delete', 'Role') ? <Button variant="destructive" size="sm" type="button" onClick={() => setPending(role)}>Delete</Button> : null}
+              </span>
+            ),
+          },
+        ]}
+      />
       <ConfirmDialog open={pending !== null} title="Delete role?" message={pending ? `${pending.name} will be deleted. A role that users still hold cannot be deleted.` : ''} confirmLabel="Delete" danger busy={remove.isPending} onCancel={() => setPending(null)} onConfirm={() => pending && remove.mutate(pending.id)} />
     </>
   )
@@ -210,7 +212,7 @@ export function RoleFormPage() {
   const id = param && param !== 'new' ? Number(param) : undefined
   const roles = useRoles()
   const role = roles.data?.find((candidate) => candidate.id === id)
-  if (id !== undefined && !role) return roles.error ? <ErrorNotice error={roles.error} /> : roles.isPending ? <p className="empty" role="status">Loading…</p> : <Notice kind="error">Role not found.</Notice>
+  if (id !== undefined && !role) return roles.error ? <ErrorNotice error={roles.error} /> : roles.isPending ? <p className="p-8 text-center text-muted-foreground" role="status">Loading…</p> : <Notice kind="error">Role not found.</Notice>
   return <RoleEditor key={id ?? 'new'} id={id} role={role} />
 }
 
@@ -250,39 +252,38 @@ function RoleEditor({ id, role }: { id: number | undefined; role: Role | undefin
 
   return (
     <form onSubmit={(event) => { event.preventDefault(); setNotice(null); if (allowed) save.mutate() }} noValidate>
-      <div className="page-head">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <Link to="/roles"><ArrowLeft size={16} aria-hidden="true" /> Roles</Link>
           <h1>{id === undefined ? 'New role' : (role?.name ?? 'Role')}</h1>
         </div>
-        <div className="actions">{allowed ? <button type="submit" className="btn primary" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save'}</button> : null}</div>
+        <div className="flex flex-wrap gap-2">{allowed ? <Button type="submit" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save'}</Button> : null}</div>
       </div>
       {role?.isSystem ? <Notice kind="warn">This is a built-in role and cannot be changed.</Notice> : null}
       {notice ? <Notice>{notice}</Notice> : null}
       <ErrorNotice error={save.error} />
-      <fieldset disabled={!allowed} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
-        <div className="card">
-          <div className="form-grid">
+      <fieldset disabled={!allowed} className="m-0 min-w-0 border-0 p-0">
+        <Panel>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <TextField label="Name" value={name} onChange={setName} error={errors.name} required />
             <TextField label="Description" value={description} onChange={setDescription} error={errors.description} />
           </div>
-        </div>
-        <div className="card">
+        </Panel>
+        <Panel>
           <h2>Permissions</h2>
-          <p className="muted">You can only give a role permissions you hold yourself.</p>
-          <div className="tiles" style={{ marginTop: '0.75rem' }}>
+          <p className="text-muted-foreground">You can only give a role permissions you hold yourself.</p>
+          <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
             {grouped.map(([subject, items]) => (
-              <fieldset key={subject} style={{ border: '1px solid var(--border)', borderRadius: '0.5rem' }}>
-                <legend style={{ fontWeight: 700 }}>{subject}</legend>
+              <Group key={subject} legend={subject}>
                 {items.map((permission) => (
                   <div key={permission.id}>
                     <CheckField label={permission.action} checked={permissionIds.includes(permission.id)} onChange={(checked) => toggle(permission.id, checked)} />
                   </div>
                 ))}
-              </fieldset>
+              </Group>
             ))}
           </div>
-        </div>
+        </Panel>
       </fieldset>
     </form>
   )

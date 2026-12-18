@@ -4,6 +4,9 @@ import { ApiError } from '../lib/api'
 import { TextField } from '../ui/Field'
 import { ErrorNotice } from '../ui/Notice'
 import { useAuth } from './auth-context'
+import { Button } from '@/components/ui/button'
+import { Alert } from '@/components/ui/alert'
+import { Card, CardContent } from '@/components/ui/card'
 
 export function LoginPage() {
   const { status, signIn } = useAuth()
@@ -34,24 +37,28 @@ export function LoginPage() {
   const tooMany = error instanceof ApiError && error.status === 429
 
   return (
-    <main className="login">
-      <form className="card" onSubmit={(event) => void submit(event)} noValidate>
-        <h1>Sign in to Kargee ERP</h1>
-        {error ? (
-          tooMany ? (
-            <div className="notice error" role="alert">Too many attempts. Wait a minute and try again.</div>
-          ) : (
-            <ErrorNotice error={error instanceof ApiError && error.status === 401 ? new ApiError(401, 'INVALID_CREDENTIALS', 'Wrong username or password') : error} />
-          )
-        ) : null}
-        <TextField label="Username" value={username} onChange={setUsername} autoComplete="username" required />
-        <TextField label="Password" value={password} onChange={setPassword} type="password" autoComplete="current-password" required />
-        <div className="form-actions">
-          <button type="submit" className="btn primary" disabled={busy || !username.trim() || !password}>
-            {busy ? 'Signing in…' : 'Sign in'}
-          </button>
-        </div>
-      </form>
+    <main className="grid min-h-dvh place-items-center p-4">
+      <Card className="w-full max-w-sm gap-0 py-4 shadow-md">
+        <CardContent className="px-4">
+        <form onSubmit={(event) => void submit(event)} noValidate className="grid gap-3">
+          <h1 className="mb-1">Sign in to Kargee ERP</h1>
+          {error ? (
+            tooMany ? (
+              <Alert variant="destructive" className="mb-3"><div>Too many attempts. Wait a minute and try again.</div></Alert>
+            ) : (
+              <ErrorNotice error={error instanceof ApiError && error.status === 401 ? new ApiError(401, 'INVALID_CREDENTIALS', 'Wrong username or password') : error} />
+            )
+          ) : null}
+          <TextField label="Username" value={username} onChange={setUsername} autoComplete="username" required />
+          <TextField label="Password" value={password} onChange={setPassword} type="password" autoComplete="current-password" required />
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button type="submit" disabled={busy || !username.trim() || !password}>
+              {busy ? 'Signing in…' : 'Sign in'}
+            </Button>
+          </div>
+        </form>
+        </CardContent>
+      </Card>
     </main>
   )
 }

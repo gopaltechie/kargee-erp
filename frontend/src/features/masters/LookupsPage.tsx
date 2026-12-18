@@ -4,6 +4,8 @@ import { LOOKUP_KINDS, type LookupKind, useAddLookup, useLookup } from '../../da
 import { ApiError } from '../../lib/api'
 import { Notice } from '../../ui/Notice'
 import { SelectField, TextField } from '../../ui/Field'
+import { Button } from '@/components/ui/button'
+import { Panel } from '@/ui/Panel'
 
 /** The dropdown lists used on documents. Adding a name that already exists (any case or spacing) reuses the existing one. */
 export function LookupsPage() {
@@ -27,11 +29,11 @@ export function LookupsPage() {
 
   return (
     <>
-      <div className="page-head">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1>Dropdown lists</h1>
       </div>
-      <div className="card">
-        <div className="form-grid">
+      <Panel>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <SelectField
             label="List"
             value={kind}
@@ -42,29 +44,29 @@ export function LookupsPage() {
           <Can I="create" a="Lookup">
             <form
               onSubmit={(event) => { event.preventDefault(); submit() }}
-              style={{ display: 'flex', gap: '0.5rem', alignItems: 'end' }}
+              className="flex items-end gap-2"
             >
-              <div style={{ flex: 1 }}>
+              <div className="flex-1">
                 <TextField label="Add an option" value={name} onChange={setName} error={failure} maxLength={150} />
               </div>
-              <button type="submit" className="btn primary" disabled={add.isPending || !name.trim()}>
+              <Button type="submit" disabled={add.isPending || !name.trim()}>
                 Add
-              </button>
+              </Button>
             </form>
           </Can>
         </div>
         {message ? <Notice>{message}</Notice> : null}
-      </div>
-      <div className="card">
+      </Panel>
+      <Panel>
         <h2>{LOOKUP_KINDS.find((entry) => entry.kind === kind)?.label} options ({data.length})</h2>
-        {isPending ? <p role="status">Loading…</p> : data.length === 0 ? <p className="muted">No options yet.</p> : (
-          <ul style={{ columns: '14rem', margin: 0, paddingLeft: '1.1rem' }}>
+        {isPending ? <p role="status">Loading…</p> : data.length === 0 ? <p className="text-muted-foreground">No options yet.</p> : (
+          <ul className="m-0 columns-56 list-disc pl-5">
             {data.map((option) => (
               <li key={option.id}>{option.name}</li>
             ))}
           </ul>
         )}
-      </div>
+      </Panel>
     </>
   )
 }

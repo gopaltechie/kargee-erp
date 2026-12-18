@@ -2,6 +2,10 @@ import { formatDate, formatWeight } from '../../lib/format'
 import { DateField } from '../../ui/Field'
 import { EntitySelect } from '../../ui/selects'
 import { type Page, usePage } from '../../data/queries'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Label } from '@/components/ui/label'
+import { Group } from '@/ui/Group'
 
 interface DocHeaderProps {
   companyId: string
@@ -68,27 +72,26 @@ export function LinkPicker({ title, path, companyId, customerId, selected, known
   const toggle = (id: number) => onChange(selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id])
 
   return (
-    <fieldset className="card" style={{ margin: 0 }} disabled={disabled}>
-      <legend style={{ fontWeight: 700, padding: '0 0.25rem' }}>{title}</legend>
-      {!ready ? <p className="muted">Choose a company and customer to see their documents.</p> : all.length === 0 ? <p className="muted">None found for this customer.</p> : (
-        <ul style={{ listStyle: 'none', margin: 0, padding: 0, maxHeight: '12rem', overflowY: 'auto' }}>
+    <Group legend={title} disabled={disabled} className="bg-card p-4">
+      {!ready ? <p className="text-muted-foreground">Choose a company and customer to see their documents.</p> : all.length === 0 ? <p className="text-muted-foreground">None found for this customer.</p> : (
+        <ul className="m-0 max-h-48 list-none overflow-y-auto p-0">
           {all.map((row) => (
             <li key={row.id}>
-              <label className="check">
-                <input type="checkbox" checked={selected.includes(row.id)} onChange={() => toggle(row.id)} />
+              <Label className="min-h-10 gap-2 font-normal">
+                <Checkbox checked={selected.includes(row.id)} onCheckedChange={() => toggle(row.id)} />
                 {row.number}
-                {dateOf(row) ? <span className="muted"> · {dateOf(row)}</span> : null}
-                {row.totalWeight ? <span className="muted"> · {formatWeight(row.totalWeight)} kg</span> : null}
-              </label>
+                {dateOf(row) ? <span className="text-muted-foreground"> · {dateOf(row)}</span> : null}
+                {row.totalWeight ? <span className="text-muted-foreground"> · {formatWeight(row.totalWeight)} kg</span> : null}
+              </Label>
             </li>
           ))}
         </ul>
       )}
       {onFill ? (
-        <button type="button" className="btn small" style={{ marginTop: '0.5rem' }} disabled={selected.length === 0} onClick={() => onFill(selected)}>
+        <Button variant="outline" size="sm" type="button" className="mt-2" disabled={selected.length === 0} onClick={() => onFill(selected)}>
           {fillLabel ?? 'Fill lines from the selected'}
-        </button>
+        </Button>
       ) : null}
-    </fieldset>
+    </Group>
   )
 }

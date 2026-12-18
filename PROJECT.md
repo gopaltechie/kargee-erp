@@ -22,7 +22,7 @@ happens in, and **Kind** decides which engineering files to load (area map in `b
 | Area | Path | Kind | Stack (version) | Stack file | Own git repo |
 | --- | --- | --- | --- | --- | --- |
 | api | `api/` | backend | NestJS 12 (ESM), TypeORM, PostgreSQL | `brain/engineering/stacks/nestjs.md` | no |
-| frontend | `frontend/` | frontend | React 19, Vite 8 | `brain/engineering/stacks/react.md` | no |
+| frontend | `frontend/` | frontend | React 19, Vite 8, Tailwind 4, shadcn/ui (Radix) | `brain/engineering/stacks/react.md` | no |
 
 Cross-cutting areas: `database` (schema and migrations of the codebase named in Details) and `devops` (CI, containers, infrastructure).
 
@@ -63,9 +63,11 @@ Engineering files say "Reference pattern in this project: see PROJECT.md": this 
 | api | Permission-gated route | `api/src/numbering/numbering.controller.ts` | `@CheckAbility(action, subject)`; routes without one are denied |
 | api | Unit test | `api/src/documents/invoice-calc.spec.ts` | Vitest, `vi.fn()` not `jest.fn()` |
 | api | Integration / e2e test | `api/test/documents.e2e-spec.ts` | Vitest + supertest on real PostgreSQL |
+| frontend | shadcn/ui components | `frontend/src/components/ui/` (CLI-generated, project-owned), `components.json` | Add with `pnpm dlx shadcn@latest add <name>`; edit in place. Our adaptations: 40 px controls, `success`/`warning`/`danger` Badge and Alert variants, no sidebar cookie, `NativeSelect` is full width |
+| frontend | UI kit over shadcn | `frontend/src/ui/` (`Field.tsx`, `Panel.tsx`, `DataTable.tsx`, `Notice.tsx`, `ConfirmDialog.tsx`, `StatusBadge.tsx`, `Tile.tsx`) | Pages use these, not raw HTML; they compose the shadcn components |
 | frontend | List screen | `frontend/src/ui/ListPage.tsx`, `features/customers/CustomerPages.tsx` | Search, filters in the URL, paging, delete confirm; permission checks with `<Can>` / `useCan` |
 | frontend | Document form with lines | `frontend/src/features/documents/InvoicePages.tsx` | `useEditor` (load, save, server field errors), `LinesEditor`, live totals from `lib/money.ts`, warnings, cancel |
-| frontend | App shell, menu, routes | `frontend/src/layout/AppLayout.tsx`, `layout/nav.ts`, `routes.tsx` | One layout; the menu and the route guards use the same permission checks |
+| frontend | App shell, menu, routes | `frontend/src/layout/AppLayout.tsx`, `layout/nav.ts`, `routes.tsx` | shadcn `Sidebar` (icon rail on desktop, `Sheet` drawer below 1024 px); the menu and the route guards use the same permission checks |
 | frontend | API client and auth | `frontend/src/lib/api.ts`, `auth/AuthProvider.tsx` | Access token in memory, refresh then retry once on 401 |
 | frontend | Component test | `frontend/src/features/documents/ReceiptPages.test.tsx` | Real routes and providers through `test/render.tsx`; MSW handlers per test |
 
@@ -92,6 +94,7 @@ Where this project differs from `brain/engineering/` or `brain/policies/` (never
 | `stacks/nestjs.md` | TypeORM entities and repositories | Entities only for auth; masters and documents use parameterised SQL through `DataSource` | Documents need aggregates, derived balances and row locks; the schema comes from hand-written migrations |
 | `engineering/*` | ESLint | oxlint (`pnpm lint`) in both codebases | Scaffold default <!-- TODO: confirm --> |
 | `stacks/react.md` | Refresh-token transport (left open by the brain) | The refresh token is kept in `sessionStorage` and sent in the request body; the access token stays in memory | The API returns the refresh token in the response body, not a cookie; `sessionStorage` survives a reload but not closing the tab. A cookie transport would need API changes <!-- TODO: confirm --> |
+| `stacks/react.md` | UI components | shadcn/ui as the brain now says (brain branch `docs/shadcn-ui-default`, not yet merged). `oxlint` is relaxed for `src/components/ui/**` and `src/hooks/**` (generated code: fast-refresh, purity and set-state-in-effect warnings) | Decided 2026-12-18; vendor-style files are edited only for the adaptations listed in the reference table |
 | `stacks/react.md` | Forms | Controlled inputs with a small `useEditor` hook; server messages shown next to fields | The server is the only validator that counts; no client schema to keep in step <!-- TODO: confirm --> |
 
 ## Environments and access

@@ -12,6 +12,9 @@ import { amountInWords, formatDate, formatMoney, formatWeight, todayIso } from '
 import { calculateFigures } from '../../lib/money'
 import { idOrNull, idText, orNull, str } from '../shared'
 import { useRecordId } from './useRecordId'
+import { Button } from '@/components/ui/button'
+import { Panel } from '@/ui/Panel'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 
 interface PoLineRow {
   description: string
@@ -101,13 +104,13 @@ function poColumns(errors: Record<string, string>, amounts: Array<string | null>
       header: 'Per',
       narrow: true,
       render: (line, _index, set) => (
-        <select className="select" aria-label="Per" value={line.per} onChange={(event) => set({ per: event.target.value as 'Kgs' | 'Pcs' })}>
-          <option value="Kgs">Kgs</option>
-          <option value="Pcs">Pcs</option>
-        </select>
+        <NativeSelect aria-label="Per" value={line.per} onChange={(event) => set({ per: event.target.value as 'Kgs' | 'Pcs' })}>
+          <NativeSelectOption value="Kgs">Kgs</NativeSelectOption>
+          <NativeSelectOption value="Pcs">Pcs</NativeSelectOption>
+        </NativeSelect>
       ),
     },
-    { header: 'Amount', numeric: true, render: (_line, index) => <span className="num">{amounts[index] ? formatMoney(amounts[index]) : ''}</span> },
+    { header: 'Amount', numeric: true, render: (_line, index) => <span className="text-right tabular-nums">{amounts[index] ? formatMoney(amounts[index]) : ''}</span> },
   ]
 }
 
@@ -130,24 +133,24 @@ export function PurchaseOrderFormPage() {
       saved={editor.saved}
       error={editor.error}
       onSave={() => void editor.save()}
-      actions={doc ? <button type="button" className="btn" onClick={() => window.print()}><Printer size={18} aria-hidden="true" /> Print</button> : null}
+      actions={doc ? <Button variant="outline" type="button" onClick={() => window.print()}><Printer size={18} aria-hidden="true" /> Print</Button> : null}
     >
-      <div className="card">
-        <div className="form-grid cols-3">
+      <Panel>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <EntitySelect label="Company" path="/companies" value={form.companyId} onChange={(companyId) => patch({ companyId })} error={errors.companyId} required disabled={!editor.isNew} />
           <EntitySelect label="Supplier" path="/suppliers" value={form.supplierId} onChange={(supplierId) => patch({ supplierId })} error={errors.supplierId} required />
           <DateField label="PO date" value={form.poDate} onChange={(poDate) => patch({ poDate })} error={errors.poDate} required />
         </div>
         <TextAreaField label="Delivery details" value={form.deliveryDetails} onChange={(deliveryDetails) => patch({ deliveryDetails })} error={errors.deliveryDetails} maxLength={1000} />
-      </div>
-      <div className="card">
+      </Panel>
+      <Panel>
         <LinesEditor<PoLineForm> lines={form.lines} onChange={(lines) => patch({ lines })} newLine={emptyLine} errorPrefix="lines" fieldErrors={errors} columns={poColumns(errors, figures.lineAmounts)} />
-        <div className="totals">
-          <div><span>Total weight</span><span className="num">{formatWeight(figures.totalWeight)} kg</span></div>
-          <div className="grand"><span>Total amount</span><span className="num">{formatMoney(figures.totalAmount)}</span></div>
+        <div className="mt-3 ml-auto grid max-w-sm gap-1.5 [&>div]:flex [&>div]:justify-between [&>div]:gap-4">
+          <div><span>Total weight</span><span className="text-right tabular-nums">{formatWeight(figures.totalWeight)} kg</span></div>
+          <div className="border-t-2 pt-1.5 font-extrabold"><span>Total amount</span><span className="text-right tabular-nums">{formatMoney(figures.totalAmount)}</span></div>
         </div>
-        <p style={{ marginTop: '0.5rem' }}><strong>Amount in words:</strong> {amountInWords(figures.totalAmount)}</p>
-      </div>
+        <p className="mt-2"><strong>Amount in words:</strong> {amountInWords(figures.totalAmount)}</p>
+      </Panel>
     </EditorFrame>
   )
 }

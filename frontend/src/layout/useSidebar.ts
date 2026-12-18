@@ -1,40 +1,23 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 
 const KEY = 'kargee.sidebar'
 
-/** Desktop: expanded or minified (remembered). Mobile and tablet: an off-canvas drawer. */
-export function useSidebar() {
-  const [collapsed, setCollapsed] = useState(() => {
+/** Whether the docked sidebar is expanded (true) or minified to an icon rail (false), remembered in localStorage. */
+export function usePersistedSidebar(): [boolean, (open: boolean) => void] {
+  const [open, setOpenState] = useState(() => {
     try {
-      return window.localStorage.getItem(KEY) === 'collapsed'
+      return window.localStorage.getItem(KEY) !== 'collapsed'
     } catch {
-      return false
+      return true
     }
   })
-  const [drawerOpen, setDrawerOpen] = useState(false)
-
-  const toggleCollapsed = useCallback(() => {
-    setCollapsed((current) => {
-      const next = !current
-      try {
-        window.localStorage.setItem(KEY, next ? 'collapsed' : 'expanded')
-      } catch {
-        // Not remembered when storage is unavailable.
-      }
-      return next
-    })
-  }, [])
-
-  const closeDrawer = useCallback(() => setDrawerOpen(false), [])
-
-  useEffect(() => {
-    if (!drawerOpen) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setDrawerOpen(false)
+  const setOpen = useCallback((next: boolean) => {
+    setOpenState(next)
+    try {
+      window.localStorage.setItem(KEY, next ? 'expanded' : 'collapsed')
+    } catch {
+      // Not remembered when storage is unavailable.
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [drawerOpen])
-
-  return { collapsed, toggleCollapsed, drawerOpen, openDrawer: () => setDrawerOpen(true), closeDrawer }
+  }, [])
+  return [open, setOpen]
 }
