@@ -68,8 +68,7 @@ export function CompanyFormPage() {
   )
   return (
     <EditorFrame title={editor.isNew ? 'New company' : (editor.doc?.name ?? 'Company')} backTo="/companies" backLabel="Companies" subject="Company" isNew={editor.isNew} loading={editor.loading} saving={editor.saving} saved={editor.saved} error={editor.error} onSave={() => void editor.save()}>
-      <Panel>
-        <h2>Details printed on the invoice</h2>
+      <Panel title="Details printed on the invoice">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {text('name', 'Name', { required: true, maxLength: 150 })}
           {text('address', 'Address')}
@@ -84,8 +83,7 @@ export function CompanyFormPage() {
           {text('email', 'Email')}
         </div>
       </Panel>
-      <Panel>
-        <h2>Bank details</h2>
+      <Panel title="Bank details">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {text('accountName', 'Account name')}
           {text('bankName', 'Bank')}

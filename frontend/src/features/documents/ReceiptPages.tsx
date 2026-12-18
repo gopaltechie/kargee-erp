@@ -234,7 +234,7 @@ export function ReceiptFormPage() {
         }
       >
         <ErrorNotice error={cancelError} />
-        <Panel>
+        <Panel title="Details">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <DocHeader
               companyId={form.companyId}
@@ -260,8 +260,7 @@ export function ReceiptFormPage() {
           <TextAreaField label="Remarks" value={form.remarks} onChange={(remarks) => patch({ remarks })} error={errors.remarks} maxLength={1000} />
         </Panel>
 
-        <Panel>
-          <h2>Invoices to settle</h2>
+        <Panel title="Invoices to settle">
           {!ready ? <p className="text-muted-foreground">Choose a company and customer to see their open invoices.</p> : open.isPending ? <p role="status">Loading…</p> : rows.length === 0 ? <p className="text-muted-foreground">This customer has no invoice with an outstanding balance.</p> : (
             <div className="rounded-lg border">
               <Table className="min-w-[40rem]">

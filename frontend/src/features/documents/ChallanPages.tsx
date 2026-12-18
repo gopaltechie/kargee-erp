@@ -204,7 +204,7 @@ export function ChallanFormPage() {
       onSave={() => void editor.save()}
       actions={doc && !doc.billed ? <Button asChild variant="outline"><Link to={`/invoices/new?dcIds=${doc.id}`}>Create invoice</Link></Button> : null}
     >
-      <Panel>
+      <Panel title="Details">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <DocHeader
             companyId={form.companyId}

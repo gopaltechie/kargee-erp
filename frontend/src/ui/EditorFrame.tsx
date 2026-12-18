@@ -37,12 +37,12 @@ export function EditorFrame({ title, backTo, backLabel, subject, isNew, loading,
 
   return (
     <form onSubmit={submit} noValidate>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Link to={backTo} className="inline-flex items-center gap-1 print:hidden">
-            <ArrowLeft className="size-4" aria-hidden="true" /> {backLabel}
+      <div className="sticky top-12 z-10 -mx-4 mb-4 flex flex-wrap items-center justify-between gap-3 border-b bg-background/95 px-4 py-2.5 backdrop-blur lg:-mx-6 lg:px-6 print:static print:border-0">
+        <div className="min-w-0">
+          <Link to={backTo} className="inline-flex items-center gap-1 text-[0.8125rem] print:hidden">
+            <ArrowLeft className="size-3.5" aria-hidden="true" /> {backLabel}
           </Link>
-          <h1>{title}</h1>
+          <h1 className="truncate">{title}</h1>
         </div>
         <div className="flex flex-wrap gap-2 print:hidden">
           {actions}

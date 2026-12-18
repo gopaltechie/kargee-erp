@@ -6,77 +6,79 @@
 
 /* Design tokens (shadcn/ui names). Components use these only: no palette literals outside this block.
    Both themes meet WCAG AA. */
+/* Enterprise palette: cool grey canvas, white work surfaces, corporate blue actions, navy navigation.
+   Both themes meet WCAG AA for text and controls. */
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
-  --radius: 0.5rem;
-  --background: #f4f6f8;
-  --foreground: #16202a;
+  --radius: 0.375rem;
+  --background: #f0f2f5;
+  --foreground: #1a2433;
   --card: #ffffff;
-  --card-foreground: #16202a;
+  --card-foreground: #1a2433;
   --popover: #ffffff;
-  --popover-foreground: #16202a;
-  --primary: #0f766e;
+  --popover-foreground: #1a2433;
+  --primary: #1b5fb8;
   --primary-foreground: #ffffff;
-  --primary-soft: #d9f0ed;
-  --secondary: #eef1f4;
-  --secondary-foreground: #16202a;
-  --muted: #eef1f4;
-  --muted-foreground: #55626f;
-  --accent: #e3e8ed;
-  --accent-foreground: #16202a;
-  --destructive: #b42318;
-  --destructive-soft: #fde8e6;
-  --success: #17663a;
-  --success-soft: #dcf3e5;
-  --warning: #8a5a00;
-  --warning-soft: #fdf1d3;
-  --border: #d3dae1;
-  --input: #d3dae1;
-  --ring: #1d6fd6;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #16202a;
-  --sidebar-primary: #0f766e;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #d9f0ed;
-  --sidebar-accent-foreground: #0f766e;
-  --sidebar-border: #d3dae1;
-  --sidebar-ring: #1d6fd6;
+  --primary-soft: #e4edf9;
+  --secondary: #e9edf2;
+  --secondary-foreground: #1a2433;
+  --muted: #eef1f5;
+  --muted-foreground: #566275;
+  --accent: #e3e9f1;
+  --accent-foreground: #1a2433;
+  --destructive: #b8281d;
+  --destructive-soft: #fbe9e7;
+  --success: #17703d;
+  --success-soft: #def3e6;
+  --warning: #85540a;
+  --warning-soft: #fbf0d4;
+  --border: #d7dde5;
+  --input: #c4ccd7;
+  --ring: #2a6fd0;
+  --sidebar: #14233a;
+  --sidebar-foreground: #c9d4e4;
+  --sidebar-primary: #5aa0f2;
+  --sidebar-primary-foreground: #0a1a30;
+  --sidebar-accent: #1f3656;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #223a5c;
+  --sidebar-ring: #5aa0f2;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --background: #0f151b;
-  --foreground: #e8edf2;
-  --card: #172029;
-  --card-foreground: #e8edf2;
-  --popover: #172029;
-  --popover-foreground: #e8edf2;
-  --primary: #4fd1c5;
-  --primary-foreground: #04201d;
-  --primary-soft: #14403c;
-  --secondary: #1f2a35;
-  --secondary-foreground: #e8edf2;
-  --muted: #1f2a35;
-  --muted-foreground: #a3b0bd;
-  --accent: #26333f;
-  --accent-foreground: #e8edf2;
-  --destructive: #ff8a80;
-  --destructive-soft: #3b1a17;
-  --success: #6ee09b;
-  --success-soft: #123a24;
-  --warning: #f5c451;
-  --warning-soft: #3a2d0b;
-  --border: #2d3b48;
-  --input: #2d3b48;
+  --background: #0c121a;
+  --foreground: #e6ebf2;
+  --card: #141c27;
+  --card-foreground: #e6ebf2;
+  --popover: #141c27;
+  --popover-foreground: #e6ebf2;
+  --primary: #5b9df0;
+  --primary-foreground: #06182f;
+  --primary-soft: #16304f;
+  --secondary: #1d2735;
+  --secondary-foreground: #e6ebf2;
+  --muted: #1b2431;
+  --muted-foreground: #9fabbc;
+  --accent: #243143;
+  --accent-foreground: #e6ebf2;
+  --destructive: #ff8f85;
+  --destructive-soft: #3a1a17;
+  --success: #6fdc9d;
+  --success-soft: #11382a;
+  --warning: #f2c14e;
+  --warning-soft: #392c0c;
+  --border: #263243;
+  --input: #324257;
   --ring: #6aa8ff;
-  --sidebar: #172029;
-  --sidebar-foreground: #e8edf2;
-  --sidebar-primary: #4fd1c5;
-  --sidebar-primary-foreground: #04201d;
-  --sidebar-accent: #14403c;
-  --sidebar-accent-foreground: #4fd1c5;
-  --sidebar-border: #2d3b48;
+  --sidebar: #0a1220;
+  --sidebar-foreground: #b9c6d8;
+  --sidebar-primary: #5b9df0;
+  --sidebar-primary-foreground: #06182f;
+  --sidebar-accent: #17263d;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #182638;
   --sidebar-ring: #6aa8ff;
 }
 
@@ -124,21 +126,26 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground antialiased;
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    @apply bg-background text-sm text-foreground antialiased;
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-feature-settings: 'tnum' 1, 'cv11' 1;
   }
   h1 {
-    @apply text-xl leading-tight font-semibold;
+    @apply text-xl leading-tight font-semibold tracking-tight;
   }
   h2 {
-    @apply text-lg leading-tight font-semibold;
+    @apply text-[0.9375rem] leading-tight font-semibold;
   }
   h3 {
-    @apply text-base leading-tight font-semibold;
+    @apply text-sm leading-tight font-semibold;
   }
   /* Plain links in pages are links; buttons and menu items set their own colours. */
   a:where(:not([class])) {
     @apply text-primary underline-offset-4 hover:underline;
+  }
+  [data-slot='sidebar-content'] {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sidebar-border) transparent;
   }
   h2:not(:last-child) {
     @apply mb-2;

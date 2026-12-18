@@ -183,7 +183,7 @@ export function GrnFormPage() {
 
   return (
     <EditorFrame title={editor.isNew ? 'New GRN' : `GRN ${editor.doc?.number ?? ''}`} backTo="/grns" backLabel="GRNs" subject="Grn" isNew={editor.isNew} loading={editor.loading} saving={editor.saving} saved={editor.saved} error={editor.error} onSave={() => void editor.save()}>
-      <Panel>
+      <Panel title="Details">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <DocHeader
             companyId={form.companyId}

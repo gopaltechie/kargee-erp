@@ -146,8 +146,7 @@ function UserEditor({ id, initial }: { id: number | undefined; initial: UserRow 
       </fieldset>
       {id !== undefined ? (
         <Can I="update" a="User">
-          <Panel>
-            <h2>Reset password</h2>
+          <Panel title="Reset password">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <TextField label="New password" value={newPassword} onChange={setNewPassword} error={resetErrors.password} type="password" autoComplete="new-password" />
               <div className="flex flex-col justify-end">
@@ -269,8 +268,7 @@ function RoleEditor({ id, role }: { id: number | undefined; role: Role | undefin
             <TextField label="Description" value={description} onChange={setDescription} error={errors.description} />
           </div>
         </Panel>
-        <Panel>
-          <h2>Permissions</h2>
+        <Panel title="Permissions">
           <p className="text-muted-foreground">You can only give a role permissions you hold yourself.</p>
           <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
             {grouped.map(([subject, items]) => (

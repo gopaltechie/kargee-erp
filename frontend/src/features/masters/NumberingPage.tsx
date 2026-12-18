@@ -80,8 +80,7 @@ export function NumberingPage() {
         <SeriesCard key={`${companyId}-${entry.docType}-${entry.prefix}-${entry.suffix}-${entry.digits}-${entry.nextValue}`} companyId={companyId} entry={entry} />
       ))}
       {log.data && log.data.length > 0 ? (
-        <Panel>
-          <h2>Change log</h2>
+        <Panel title="Change log">
           <div className="rounded-lg border">
             <Table>
               <TableHeader>

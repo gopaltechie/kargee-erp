@@ -138,7 +138,7 @@ export function CostSheetFormPage() {
   const { form, patch, fieldErrors: errors, doc } = editor
   return (
     <EditorFrame title={editor.isNew ? 'New cost efficiency sheet' : `Cost sheet ${doc?.number ?? ''}`} backTo="/cost-efficiency" backLabel="Cost sheets" subject="Costeff" isNew={editor.isNew} loading={editor.loading} saving={editor.saving} saved={editor.saved} error={editor.error} onSave={() => void editor.save()}>
-      <Panel>
+      <Panel title="Details">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <DocHeader
             companyId={form.companyId}

@@ -291,7 +291,7 @@ export function InvoiceFormPage() {
             {doc.receipts.length > 0 ? <> · Receipts: {doc.receipts.map((receipt) => <Link key={receipt.id} to={`/receipts/${receipt.id}`}>{receipt.number}{receipt.cancelled ? ' (cancelled)' : ''} </Link>)}</> : null}
           </p>
         ) : null}
-        <Panel>
+        <Panel title="Details">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <DocHeader
               companyId={form.companyId}

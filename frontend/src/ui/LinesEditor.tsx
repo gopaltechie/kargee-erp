@@ -34,14 +34,14 @@ export function LinesEditor<T>({ title = 'Lines', lines, onChange, columns, newL
 
   return (
     <section aria-label={title}>
-      <h2 className="mb-2">{title}</h2>
+      <h2 className="mb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">{title}</h2>
       <div className="rounded-lg border">
         <Table className="min-w-[44rem]">
           <TableHeader>
-            <TableRow className="bg-muted/50 hover:bg-muted/50">
-              <TableHead scope="col" className="w-10 px-2 text-xs font-bold uppercase">#</TableHead>
+            <TableRow className="border-b-2 bg-muted/70 hover:bg-muted/70">
+              <TableHead scope="col" className="w-10 px-2 text-[0.6875rem] font-semibold tracking-wider text-muted-foreground uppercase">#</TableHead>
               {columns.map((column) => (
-                <TableHead key={column.header} scope="col" className={cn('px-2 text-xs font-bold tracking-wide uppercase', column.numeric && 'text-right')}>
+                <TableHead key={column.header} scope="col" className={cn('px-2 text-[0.6875rem] font-semibold tracking-wider text-muted-foreground uppercase', column.numeric && 'text-right')}>
                   {column.header}
                 </TableHead>
               ))}
