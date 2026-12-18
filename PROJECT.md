@@ -9,6 +9,7 @@ Agents: while the Codebases or Commands tables below still contain `TODO`, run t
 
 - Name: Kargee ERP
 - Purpose: Job-work Knitting ERP (quote, contract, GRN, delivery challan, GST invoice, receipt, reports), a fresh rewrite of a legacy Laravel 5.2 app.
+- Decision 2026-12-18 (not an override of guardrails): the owner told the agent to proceed with the full first implementation without waiting for approvals. The two initial migrations in `api/src/migrations/` were written under that instruction. Any later new or changed migration needs explicit approval again.
 - Layout: one git repo for everything; `api/` and `frontend/` are folders in it, and `brain/` is a submodule.
 - Spec: business rules, fields and calculations are in `C:\Users\gopal\my-projects\kargee-rewrite\docs\knitting-workflow.md` (outside this repo; copy into `docs/` before relying on it in CI or for other contributors) <!-- TODO: confirm -->.
   Target schema draft: `docs/schema.draft.sql` in that same folder. Legacy code for reference: `C:\Users\gopal\my-projects\docker\php-apache-mysql-old\public_html\kargeein\erp`.
@@ -35,22 +36,32 @@ Run each command from the codebase's Path. Agents run these exactly; `-` means n
 | frontend | `pnpm install` | - (no test runner yet) | `pnpm lint` | `pnpm exec tsc -b` | `pnpm build` |
 
 Dev servers: `pnpm start:dev` in `api/` (port 3000, `PORT` env), `pnpm dev` in `frontend/`.
-Verified on 2026-12-18 on the fresh scaffold: every command above except the dev servers passed.
+
+API database commands (run in `api/`; PostgreSQL 17 in Docker, bound to `127.0.0.1`):
+
+| Command | What it does |
+| --- | --- |
+| `pnpm db:up` / `pnpm db:down` | Start / stop the local PostgreSQL container (`docker-compose.yml`, throwaway dev credentials) |
+| `pnpm migrate` | Apply pending migrations (`dist/cli/migrate.js`; run `pnpm build` first). Migrations are a release step, never run at app boot |
+| `pnpm admin:create` | Create or reset the first administrator from `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_NAME` in the environment. No password is stored in the repo |
+
+`pnpm test:e2e` needs the container up. It creates a separate `kargee_test` database and applies the migrations itself.
+Required environment: `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET` (32+ characters); the rest has defaults (see `api/src/config/env.validation.ts`). There is deliberately no `.env.example` (the `**/.env*` rule protects that pattern).
+Last verified 2026-12-18: api lint, `tsc --noEmit`, `pnpm build`, unit and e2e tests all pass; frontend lint, `tsc -b` and build pass.
 
 ## Reference-pattern files
 
 "Do it like this file." Agents read these before writing new code of the same kind.
 Engineering files say "Reference pattern in this project: see PROJECT.md": this table is where it points.
 
-The codebases are fresh scaffolds, so only the generated samples exist. They are placeholders, not good patterns.
-Replace each row with the first real feature file of that kind (aim for the Customers master).
-
 | Area | Topic | File | Notes |
 | --- | --- | --- | --- |
-| api | Controller / route | `api/src/app.controller.ts` | Scaffold sample; replace with the first real controller |
-| api | Service / use case | `api/src/app.service.ts` | Scaffold sample |
-| api | Unit test | `api/src/app.controller.spec.ts` | Vitest, `vi.fn()` not `jest.fn()` |
-| api | Integration / e2e test | `api/test/app.e2e-spec.ts` | Vitest + supertest |
+| api | Simple master (controller, DTO, service) | `api/src/masters/customers/` | Parameterised SQL, 409 on duplicate or in-use, 422 per-field errors |
+| api | Document with lines, totals and numbering | `api/src/documents/quotes.ts` | Number allocated inside the save transaction; lines replaced wholesale |
+| api | Money and weights | `api/src/documents/decimal.ts`, `invoice-calc.ts` | Exact scaled integers, half-up; the server always recomputes |
+| api | Permission-gated route | `api/src/numbering/numbering.controller.ts` | `@CheckAbility(action, subject)`; routes without one are denied |
+| api | Unit test | `api/src/documents/invoice-calc.spec.ts` | Vitest, `vi.fn()` not `jest.fn()` |
+| api | Integration / e2e test | `api/test/documents.e2e-spec.ts` | Vitest + supertest on real PostgreSQL |
 
 ## Protected paths
 
@@ -59,7 +70,7 @@ Agents never edit these without explicit approval (`brain/policies/guardrails.md
 | Path | Why |
 | --- | --- |
 | `**/.env*` | Secrets |
-| `api/src/migrations/**` | Migrations (TypeORM; folder not created yet, confirm the path when it is) <!-- TODO: confirm --> |
+| `api/src/migrations/**` | Migrations (hand-written TypeORM migrations, registered in `index.ts`) |
 | `brain/**` | Pinned submodule; change it through a PR on the agent-instructions repo |
 
 ## Overrides
@@ -70,8 +81,9 @@ Where this project differs from `brain/engineering/` or `brain/policies/` (never
 | --- | --- | --- | --- |
 | `stacks/nestjs.md` | Jest-style tests | Vitest 4 (`vi.fn()`, `vi.mock`) | The NestJS 12 scaffold ships it <!-- TODO: confirm --> |
 | `stacks/nestjs.md` | CommonJS-style imports | ESM: relative imports end in `.js`, no `__dirname` (use `import.meta.dirname`) | The scaffold sets `"type": "module"` <!-- TODO: confirm --> |
-| `stacks/nestjs.md` | `class-validator` DTOs | Open: NestJS 12 also supports Zod/Standard Schema validation (`StandardSchemaValidationPipe`) | Decide before the first DTO <!-- TODO: confirm --> |
-| `engineering/*` | ESLint | oxlint (`pnpm lint`) in both codebases | Scaffold default <!-- TODO: confirm --> |
+| `stacks/nestjs.md` | `class-validator` DTOs | `class-validator` with a global `ValidationPipe` (422 problem-details per field) | Decided 2026-12-18; it is what the brain specifies |
+| `stacks/nestjs.md` | Passport-based JWT | `@nestjs/jwt` with our own global guards (no Passport), HS256, rotating hashed refresh tokens, CASL rules in the DB | Fewer moving parts; same behaviour the brain describes |
+| `stacks/nestjs.md` | TypeORM entities and repositories | Entities only for auth; masters and documents use parameterised SQL through `DataSource` | Documents need aggregates, derived balances and row locks; the schema comes from hand-written migrations || `engineering/*` | ESLint | oxlint (`pnpm lint`) in both codebases | Scaffold default <!-- TODO: confirm --> |
 | `engineering/testing.md` | Frontend tests | None configured yet; add Vitest + Testing Library before the first feature | Scaffold has no runner <!-- TODO: confirm --> |
 
 ## Environments and access
