@@ -6,6 +6,8 @@ import { AuthModule } from './auth/auth.module.js';
 import { validateEnv } from './config/env.validation.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
+import { MastersModule } from './masters/masters.module.js';
+import { NumberingModule } from './numbering/numbering.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -23,6 +25,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     DatabaseModule,
     AuthModule,
     AccessModule,
+    MastersModule,
+    NumberingModule,
     HealthModule,
   ],
 })
