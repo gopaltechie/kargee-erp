@@ -89,12 +89,17 @@ export class SetRolePermissionsDto {
   permissionIds!: number[];
 }
 
+export class RoleRefResponse {
+  id!: number;
+  name!: string;
+}
+
 export class UserResponse {
   id!: number;
   username!: string;
   name!: string;
   isActive!: boolean;
-  roles!: Array<{ id: number; name: string }>;
+  roles!: RoleRefResponse[];
 }
 
 export class RoleResponse {

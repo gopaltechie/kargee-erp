@@ -62,6 +62,13 @@ export class CustomerListQuery extends PageQuery {
   active?: 'true' | 'false';
 }
 
+export class ContactResponse {
+  id!: number;
+  name!: string;
+  mobile!: string | null;
+  designation!: string | null;
+}
+
 export class CustomerResponse {
   id!: number;
   name!: string;
@@ -74,5 +81,5 @@ export class CustomerResponse {
   email!: string | null;
   gstin!: string | null;
   active!: boolean;
-  contacts!: Array<{ id: number; name: string; mobile: string | null; designation: string | null }>;
+  contacts!: ContactResponse[];
 }

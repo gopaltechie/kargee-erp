@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { IsString, MaxLength, MinLength } from 'class-validator';
 import type { AppRule } from './ability.service.js';
 
@@ -35,6 +36,7 @@ export class AuthUserResponse {
 
 export class ProfileResponse {
   user!: AuthUserResponse;
-  /** CASL rules; the UI builds the same ability from them. */
+  /** CASL rules; the UI builds the same ability from them. Spelled out because the generated schema of the CASL type recurses. */
+  @ApiProperty({ type: 'array', items: { type: 'object', additionalProperties: true }, example: [{ action: 'read', subject: 'Invoice' }] })
   rules!: AppRule[];
 }
